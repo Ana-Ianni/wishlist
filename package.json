@@ -1,0 +1,20 @@
+{
+  "name": "wishlist",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c auto \"npm run dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build -w api && npm run build -w web",
+    "start": "npm run start -w api",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "test": "npm test -w api",
+    "db:deploy": "npm run db:deploy -w api",
+    "db:migrate": "npm run db:migrate -w api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

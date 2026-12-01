@@ -1,0 +1,232 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-31T15:40:00Z"
+ },
+ "title": "Wireframes Wishlist social",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 · Mi lista"
+  },
+  "AgregarProducto.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 · Agregar producto"
+  },
+  "LinkTemporal.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 · Link temporal"
+  },
+  "LinkPublico.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4 · Lo que ve quien abre el link"
+  },
+  "Amigos.dc.html": {
+   "x": 0,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "5 · Amigos y solicitudes"
+  },
+  "ListaAmigo.dc.html": {
+   "x": 470,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "6 · Lista de un amigo"
+  },
+  "ConfirmarCompra.dc.html": {
+   "x": 940,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "7 · Confirmar compra"
+  },
+  "Avisos.dc.html": {
+   "x": 1410,
+   "y": 1240,
+   "w": 390,
+   "h": 844,
+   "title": "8 · Aviso anónimo"
+  },
+  "NuevaSeccionLista.dc.html": {
+   "x": 0,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "1b · Nueva sección desde Mi lista"
+  },
+  "SeccionMenu.dc.html": {
+   "x": 470,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "2b · Sección: menú desplegable"
+  },
+  "LinkFecha.dc.html": {
+   "x": 940,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "3b · Elegir fecha de vencimiento"
+  },
+  "Perfil.dc.html": {
+   "x": 0,
+   "y": 3880,
+   "w": 390,
+   "h": 844,
+   "title": "10 · Mi perfil"
+  },
+  "PerfilAmigo.dc.html": {
+   "x": 470,
+   "y": 3880,
+   "w": 390,
+   "h": 844,
+   "title": "11 · Datos de un amigo y calendario"
+  },
+  "PerfilAgregar.dc.html": {
+   "x": 940,
+   "y": 3880,
+   "w": 390,
+   "h": 844,
+   "title": "10b · Agregar dato: validación"
+  },
+  "PerfilQuitar.dc.html": {
+   "x": 1410,
+   "y": 3880,
+   "w": 390,
+   "h": 844,
+   "title": "10c · Quitar dato: confirmación"
+  },
+  "EditarProducto.dc.html": {
+   "x": 1410,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "2c · Editar producto"
+  },
+  "EliminarProducto.dc.html": {
+   "x": 1880,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "2d · Eliminar producto: confirmación"
+  },
+  "Prototipo.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "9 · Prototipo clickeable",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "AgregarProducto.dc.html",
+  "LinkTemporal.dc.html",
+  "LinkPublico.dc.html",
+  "Amigos.dc.html",
+  "ListaAmigo.dc.html",
+  "ConfirmarCompra.dc.html",
+  "Avisos.dc.html",
+  "NuevaSeccionLista.dc.html",
+  "SeccionMenu.dc.html",
+  "LinkFecha.dc.html",
+  "Perfil.dc.html",
+  "PerfilAmigo.dc.html",
+  "PerfilAgregar.dc.html",
+  "PerfilQuitar.dc.html",
+  "EditarProducto.dc.html",
+  "EliminarProducto.dc.html",
+  "Prototipo.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Flujo A · Armar y compartir mi lista",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "t2": {
+   "x": 0,
+   "y": 1000,
+   "text": "Flujos B y C · Regalar y recibir",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "s1": {
+   "x": -460,
+   "y": 0,
+   "w": 380,
+   "size": "s",
+   "fill": "blue",
+   "text": "Flujo A\n1 Mi lista → “Agregar” → 2 Agregar producto → vuelve a 1 con el ítem en su sección.\n1 → Compartir → 3 Link temporal → 4 es lo que ve quien abre el link: solo lectura, sin cuenta."
+  },
+  "s2": {
+   "x": -460,
+   "y": 1240,
+   "w": 380,
+   "size": "s",
+   "fill": "blue",
+   "text": "Flujo B · Regalar\n5 Amigos → aceptar solicitud → 6 Lista del amigo → “Lo voy a comprar” → ítem “Tomado” para los demás.\n6 → “Ya lo compré” → 7 Confirmar.\n\nFlujo C · Recibir\n7 → 8 Aviso anónimo “Alguien te regaló…” → “Ver en mi lista” → 1 con el ítem “Regalado”."
+  },
+  "t3": {
+   "x": 0,
+   "y": 2260,
+   "text": "Variantes · Secciones y fecha del link",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "s3": {
+   "x": -460,
+   "y": 2560,
+   "w": 380,
+   "size": "s",
+   "fill": "blue",
+   "text": "Cambios\n1b “+ Sección” abre un campo para crear la sección en el momento.\n2b En Agregar producto, Sección es un desplegable con “Nueva sección” al final.\n2c Tocar una card de Mi lista abre Editar producto (link, nombre, sección, nota); 2d confirma antes de eliminar.\n3b La fecha de vencimiento se elige en un calendario (hasta 90 días)."
+  },
+  "p1": {
+   "x": 1880,
+   "y": 880,
+   "w": 390,
+   "size": "s",
+   "fill": "green",
+   "text": "Prototipo\nTocá Play. Probá: Compartir → elegir fecha → Crear link → Ver como otra persona → Entrar → Lo voy a comprar (sin aviso al dueño). Después volvé y tocá “Simular vencimiento” o “Anular link”: la lista se actualiza. Si tomás todos los artículos, el link termina y llega un aviso. También: Agregar → Sección → Nueva sección. Perfil (pestaña) → completar datos; Amigos → @sofi → Datos → Agregar al calendario."
+  },
+  "t4": {
+   "x": 0,
+   "y": 3580,
+   "text": "Perfil · Datos para regalar y cumpleaños",
+   "kind": "title1",
+   "maxW": 1800
+  },
+  "s4": {
+   "x": -460,
+   "y": 3880,
+   "w": 380,
+   "size": "s",
+   "fill": "blue",
+   "text": "Perfil\n10 Mi perfil (cada dato tiene su X; 10b agregar con validación; 10c confirmar al quitar): cumpleaños (día y mes) y datos opcionales con placeholders; “Agregar dato” suma uno propio. Lo ven solo los amigos.\n11 En la lista de un amigo → “Datos para regalar y cumpleaños” → “Agregar al calendario” descarga un .ics anual."
+  }
+ },
+ "designSystems": []
+}

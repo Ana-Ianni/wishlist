@@ -1,0 +1,202 @@
+// Modelo de datos (docs/SPEC.md § Modelo de datos).
+// No se guardan direcciones ni teléfonos. Los datos de perfil son opcionales.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  // Null hasta que la persona elige su @usuario (alta con Google). Se guarda en minúscula.
+  handle        String?  @unique
+  displayName   String?  @map("display_name")
+  // Solo para entrar. Nunca se muestra a otras personas.
+  email         String   @unique
+  passwordHash  String?  @map("password_hash")
+  googleSub     String?  @unique @map("google_sub")
+  birthdayDay   Int?     @map("birthday_day")
+  birthdayMonth Int?     @map("birthday_month")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  sessions          Session[]
+  profileFields     ProfileField[]
+  sentRequests      Friendship[]   @relation("requester")
+  receivedRequests  Friendship[]   @relation("addressee")
+  sections          Section[]
+  items             Item[]
+  claims            ItemClaim[]
+  shareLinks        ShareLink[]
+  notifications     Notification[]
+
+  @@map("users")
+}
+
+model Session {
+  // sha256 del token de la cookie: el token en sí nunca se guarda.
+  id        String   @id
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model ProfileField {
+  id       String @id @default(cuid())
+  userId   String @map("user_id")
+  label    String
+  value    String
+  position Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, label])
+  @@map("profile_fields")
+}
+
+enum FriendshipStatus {
+  pending
+  accepted
+  rejected
+}
+
+model Friendship {
+  id          String           @id @default(cuid())
+  requesterId String           @map("requester_id")
+  addresseeId String           @map("addressee_id")
+  status      FriendshipStatus @default(pending)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  requester   User             @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee   User             @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+  @@map("friendships")
+}
+
+model Section {
+  id       String  @id @default(cuid())
+  userId   String  @map("user_id")
+  name     String
+  // Nombre en minúscula: un nombre repetido sin distinguir mayúsculas reutiliza la sección.
+  nameKey  String  @map("name_key")
+  position Int
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items    Item[]
+  links    ShareLinkSection[]
+
+  @@unique([userId, nameKey])
+  @@map("sections")
+}
+
+model Item {
+  id        String     @id @default(cuid())
+  userId    String     @map("user_id")
+  sectionId String?    @map("section_id")
+  url       String
+  title     String
+  store     String?
+  price     Decimal?   @db.Decimal(12, 2)
+  currency  String     @default("ARS")
+  note      String?
+  imageUrl  String?    @map("image_url")
+  createdAt DateTime   @default(now()) @map("created_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  section   Section?   @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  claim     ItemClaim?
+
+  @@index([userId, sectionId])
+  @@map("items")
+}
+
+enum ClaimVia {
+  friend
+  link
+}
+
+enum ClaimStatus {
+  reserved
+  gifted
+}
+
+// Quién tomó un ítem. claimerId nunca se expone al dueño.
+// Un claim via=link no se refleja en la vista del dueño hasta que el link
+// pasa a expired, annulled o completed; ahí se liquida a gifted.
+model ItemClaim {
+  id        String      @id @default(cuid())
+  itemId    String      @unique @map("item_id")
+  claimerId String      @map("claimer_id")
+  via       ClaimVia
+  status    ClaimStatus @default(reserved)
+  linkId    String?     @map("link_id")
+  createdAt DateTime    @default(now()) @map("created_at")
+  item      Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  claimer   User        @relation(fields: [claimerId], references: [id], onDelete: Cascade)
+  link      ShareLink?  @relation(fields: [linkId], references: [id], onDelete: SetNull)
+
+  @@index([claimerId])
+  @@index([linkId])
+  @@map("item_claims")
+}
+
+enum ShareLinkStatus {
+  active
+  expired
+  annulled
+  completed
+}
+
+model ShareLink {
+  id        String             @id @default(cuid())
+  userId    String             @map("user_id")
+  occasion  String
+  token     String             @unique
+  expiresAt DateTime           @map("expires_at")
+  showNotes Boolean            @default(false) @map("show_notes")
+  status    ShareLinkStatus    @default(active)
+  createdAt DateTime           @default(now()) @map("created_at")
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sections  ShareLinkSection[]
+  claims    ItemClaim[]
+
+  @@index([status, expiresAt])
+  @@map("share_links")
+}
+
+model ShareLinkSection {
+  linkId    String    @map("link_id")
+  sectionId String    @map("section_id")
+  link      ShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  section   Section   @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@id([linkId, sectionId])
+  @@map("share_link_sections")
+}
+
+enum NotificationType {
+  gift_received
+  link_expiring
+  link_settled
+  link_completed
+  friend_request
+  friend_accepted
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  type      NotificationType
+  payload   Json
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}

@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prototipo clickeable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F5F2;color:#1F1F1D;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;position:relative">
+
+<sc-if value="{{ isSofi }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;background:#14485C;color:#fff;font-size:13px;font-weight:600;flex:none;min-height:44px">
+<div style="flex:1;min-width:0">Estás viendo la cuenta de @sofi</div>
+<button type="button" onClick="{{ backToMe }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Volver a mi cuenta</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px;min-height:56px;flex:none">
+<h1 style="margin:0;font-size:28px;line-height:34px;font-weight:700;flex:1;min-width:0">Mi lista</h1>
+<sc-if value="{{ isVos }}" hint-placeholder-val="{{ true }}">
+<button type="button" aria-label="Compartir con un link" onClick="{{ goShare }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/></svg></button>
+</sc-if>
+</div>
+<div style="display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;flex:none">
+<sc-for list="{{ chips }}" as="chip" hint-placeholder-count="4">
+<button type="button" onClick="{{ chip.pick }}" style="{{ chip.style }}">{{ chip.label }}</button>
+</sc-for>
+<sc-if value="{{ isVos }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ startNewList }}" style="height:40px;padding:0 14px;border-radius:999px;background:transparent;color:#5E5C57;border:1px dashed #8A8780;font:inherit;font-size:14px;font-weight:600;flex:none;display:flex;align-items:center;gap:4px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Sección</button>
+</sc-if>
+</div>
+<sc-if value="{{ showNewList }}" hint-placeholder-val="{{ false }}">
+<div style="margin:0 16px 8px;padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;display:flex;flex-direction:column;gap:10px;flex:none">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Nueva sección<input value="{{ newSecName }}" onInput="{{ onNewSecName }}" placeholder="Ej.: Libros" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ createSection }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #1F6F8B;background:#1F6F8B;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Crear sección</button>
+<button type="button" onClick="{{ cancelNewSec }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Cancelar</button>
+</div>
+</div>
+</sc-if>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:0 16px 96px">
+<sc-for list="{{ ownGroups }}" as="g" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;height:40px;color:#5E5C57;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;flex:none">{{ g.title }} · {{ g.count }}</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+<button type="button" onClick="{{ it.open }}" aria-label="Editar {{ it.name }}" style="display:flex;gap:12px;padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;align-items:flex-start;flex:none;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:#1F1F1D;cursor:pointer">
+<div style="width:64px;height:64px;flex:none;border-radius:8px;background:#E7E5DF;display:flex;align-items:center;justify-content:center;color:#6B6963"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600;font-size:15px;line-height:20px">{{ it.name }}</div>
+<div style="font-size:13px;line-height:18px;color:#5E5C57">{{ it.meta }}</div>
+<sc-if value="{{ it.hasNote }}" hint-placeholder-val="{{ true }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#F1EFE9;border:1px solid #D8D6D0;font-size:12px;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>{{ it.note }}</div>
+</sc-if>
+<sc-if value="{{ it.gifted }}" hint-placeholder-val="{{ false }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#DDEBF0;color:#14485C;font-size:12px;font-weight:600;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8H8a2.5 2.5 0 1 1 0-5c2 0 4 2 4 5zM12 8h4a2.5 2.5 0 1 0 0-5c-2 0-4 2-4 5z"/></svg>Regalado</div>
+</sc-if>
+</div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:#5E5C57;margin-top:2px"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+</sc-for>
+</sc-for>
+<sc-if value="{{ ownEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="padding:24px 12px;text-align:center;font-size:14px;line-height:20px;color:#5E5C57">Esta sección todavía está vacía. Tocá “Agregar” para sumar un producto.</div>
+</sc-if>
+</div>
+<sc-if value="{{ isVos }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ goAdd }}" style="position:absolute;right:16px;bottom:80px;height:52px;padding:0 20px;border-radius:26px;border:0;background:#1F6F8B;color:#fff;font:inherit;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAdd }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:4px;padding:8px;min-height:56px;flex:none">
+<button type="button" aria-label="Cerrar" onClick="{{ goList }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<h1 style="margin:0;font-size:18px;line-height:24px;font-weight:700;flex:1;min-width:0">{{ addTitle }}</h1>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:0 16px 12px">
+<sc-if value="{{ isAddMode }}" hint-placeholder-val="{{ true }}">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Link del producto<input readonly value="https://www.mercadolibre.com.ar/remera-basica-algodon" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+<div style="display:flex;gap:12px;padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;align-items:center">
+<div style="width:72px;height:72px;flex:none;border-radius:8px;background:#E7E5DF;display:flex;align-items:center;justify-content:center;color:#6B6963"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<div style="font-weight:600;font-size:15px;line-height:20px">Remera básica de algodón</div>
+<div style="font-size:13px;color:#5E5C57">mercadolibre.com.ar · $24.900</div>
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#DDEBF0;color:#14485C;font-size:12px;font-weight:600;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Datos encontrados</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isEditMode }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ editTaken }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:10px;padding:12px;border:1px dashed #8A8780;border-radius:10px;font-size:13px;line-height:18px;color:#5E5C57"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div>Alguien ya tomó este producto. Si cambiás el link o el producto, quien lo tomó no se entera.</div></div>
+</sc-if>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Link del producto<input value="{{ editLink }}" onInput="{{ onEditLink }}" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"><span style="font-size:12px;font-weight:400;color:#5E5C57;line-height:16px">El precio se actualiza desde el link.</span></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Nombre<input value="{{ editName }}" onInput="{{ onEditName }}" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:13px;font-weight:600">Sección</div>
+<button type="button" onClick="{{ toggleSecMenu }}" aria-haspopup="listbox" aria-expanded="{{ secMenuOpen }}" style="height:48px;width:100%;box-sizing:border-box;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D;display:flex;align-items:center;justify-content:space-between;cursor:pointer">{{ addSection }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<sc-if value="{{ secMenuOpen }}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="Secciones" style="background:#fff;border:1px solid #8A8780;border-radius:12px;overflow:hidden;display:flex;flex-direction:column">
+<sc-for list="{{ secOptions }}" as="o" hint-placeholder-count="3">
+<button type="button" role="option" aria-selected="{{ o.selected }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}
+<sc-if value="{{ o.selected }}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+</sc-if>
+</button>
+</sc-for>
+<button type="button" onClick="{{ startNewAdd }}" style="width:100%;height:48px;padding:0 14px;border:0;background:#fff;display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;color:#14485C;text-align:left;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva sección</button>
+</div>
+</sc-if>
+<sc-if value="{{ showNewAdd }}" hint-placeholder-val="{{ false }}">
+<div style="padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;display:flex;flex-direction:column;gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Nombre de la nueva sección<input value="{{ newSecName }}" onInput="{{ onNewSecName }}" placeholder="Ej.: Libros" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ createSection }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #1F6F8B;background:#1F6F8B;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Crear y elegir</button>
+<button type="button" onClick="{{ cancelNewSec }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Cancelar</button>
+</div>
+</div>
+</sc-if>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Nota (opcional)<input value="{{ addNote }}" onInput="{{ onNote }}" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"><span style="font-size:12px;font-weight:400;color:#5E5C57;line-height:16px">Pensada para talle, color o modelo. Evitá datos personales.</span></label>
+<sc-if value="{{ isEditMode }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ rmItemClosed }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ askRmItem }}" style="height:48px;border-radius:12px;border:1px solid #9B2C2C;background:transparent;color:#9B2C2C;font:inherit;font-size:15px;font-weight:600;cursor:pointer">Eliminar producto</button>
+</sc-if>
+<sc-if value="{{ rmItemAsk }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="Eliminar producto" style="padding:12px;background:#fff;border:1px solid #8A8780;border-radius:12px;display:flex;flex-direction:column;gap:10px">
+<div style="font-weight:600;font-size:15px;line-height:20px">¿Eliminar “{{ editName }}”?</div>
+<div style="font-size:13px;line-height:18px;color:#5E5C57">Se saca de tu lista y de los links que la comparten.</div>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ doRmItem }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #9B2C2C;background:#9B2C2C;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Eliminar</button>
+<button type="button" onClick="{{ cancelRmItem }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Cancelar</button>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</div>
+<div style="padding:12px 16px 20px;background:#F6F5F2;border-top:1px solid #D8D6D0;flex:none">
+<button type="button" onClick="{{ saveAction }}" style="width:100%;height:48px;border-radius:12px;background:#1F6F8B;color:#fff;border:1px solid #1F6F8B;font:inherit;font-weight:600;font-size:15px;cursor:pointer">{{ saveLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isShare }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:4px;padding:8px;min-height:56px;flex:none">
+<button type="button" aria-label="Volver" onClick="{{ goList }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<h1 style="margin:0;font-size:18px;line-height:24px;font-weight:700;flex:1;min-width:0">Compartir con un link</h1>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:0 16px 12px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Ocasión<input readonly value="Cumpleaños" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:13px;font-weight:600">Vence el</div>
+<button type="button" onClick="{{ toggleCal }}" aria-expanded="{{ calOpen }}" style="height:48px;width:100%;box-sizing:border-box;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D;display:flex;align-items:center;justify-content:space-between;cursor:pointer">{{ expiryLabel }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+<sc-if value="{{ calOpen }}" hint-placeholder-val="{{ false }}">
+<div style="background:#fff;border:1px solid #D8D6D0;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<button type="button" aria-label="Mes anterior" disabled="{{ prevDisabled }}" onClick="{{ prevMonth }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<div style="font-weight:700;font-size:15px">{{ monthLabel }}</div>
+<button type="button" aria-label="Mes siguiente" disabled="{{ nextDisabled }}" onClick="{{ nextMonth }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<div aria-hidden="true" style="display:flex;font-size:12px;font-weight:600;color:#5E5C57;text-align:center">
+<div style="flex:1">L</div><div style="flex:1">M</div><div style="flex:1">M</div><div style="flex:1">J</div><div style="flex:1">V</div><div style="flex:1">S</div><div style="flex:1">D</div>
+</div>
+<sc-for list="{{ calWeeks }}" as="w" hint-placeholder-count="5">
+<div style="display:flex">
+<sc-for list="{{ w.cells }}" as="c" hint-placeholder-count="7">
+<div style="flex:1;min-width:0;padding:1px">
+<sc-if value="{{ c.real }}" hint-placeholder-val="{{ true }}">
+<button type="button" disabled="{{ c.disabled }}" aria-label="{{ c.aria }}" onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<span style="font-size:12px;color:#5E5C57;line-height:16px">Podés elegir hasta 90 días desde hoy.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="font-size:13px;font-weight:600">Qué se comparte</div>
+<sc-for list="{{ shareRows }}" as="row" hint-placeholder-count="3">
+<label style="display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px"><input type="checkbox" checked="{{ row.checked }}" onChange="{{ row.toggle }}" style="width:20px;height:20px;margin:0;accent-color:#1F6F8B"><span>{{ row.label }}<span style="color:#5E5C57"> · {{ row.sub }}</span></span></label>
+</sc-for>
+<label style="display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px"><input type="checkbox" checked="{{ shareNotes }}" onChange="{{ toggleNotes }}" style="width:20px;height:20px;margin:0;accent-color:#1F6F8B"><span>Mostrar mis notas<span style="color:#5E5C57"> · talle, color</span></span></label>
+</div>
+<div style="display:flex;gap:10px;padding:12px;border:1px dashed #8A8780;border-radius:10px;font-size:13px;line-height:18px;color:#5E5C57"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div style="display:flex;flex-direction:column;gap:6px"><div>El link vence el {{ expiryShort }}. Quien lo tenga ve la lista sin cuenta; para marcar un regalo necesita una.</div><div>Lo que se tome desde este link figura como “Tomado” para los demás. A vos no te llega ningún aviso: tu lista se actualiza cuando el link vence o lo anulás, o antes si se toman todos los artículos.</div></div></div>
+<sc-if value="{{ linkEnded }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px;padding:12px;background:#E7E5DF;border-radius:12px;color:#1F1F1D"><div style="font-weight:700;font-size:14px">Link finalizado</div><div style="font-size:13px;line-height:18px">{{ endMsg }}</div></div>
+</sc-if>
+<sc-if value="{{ linkActive }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px;background:#DDEBF0;border-radius:12px;color:#14485C">
+<div style="font-weight:700;font-size:14px">Link creado · vence el {{ expiryShort }}</div>
+<div style="font-size:13px;word-break:break-all">[tu-dominio]/l/cumple-7f3k</div>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ copyLink }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #14485C;background:transparent;color:#14485C;font:inherit;font-size:14px;font-weight:600;cursor:pointer">Copiar</button>
+<button type="button" onClick="{{ goPublic }}" style="flex:2;height:44px;border-radius:10px;border:1px solid #14485C;background:#14485C;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer">Ver como lo ve otra persona</button>
+</div>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ expireLink }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #14485C;background:transparent;color:#14485C;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Simular vencimiento</button>
+<button type="button" onClick="{{ annulLink }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #14485C;background:transparent;color:#14485C;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Anular link</button>
+</div>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E5C57">Links activos · {{ activeLinks }}</div>
+<sc-if value="{{ linkActive }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">Cumpleaños</div><div style="font-size:12px;color:#5E5C57">Vence el {{ expiryShort }}</div></div><button type="button" onClick="{{ annulLink }}" style="height:44px;padding:0 8px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#14485C;text-decoration:underline;cursor:pointer">Anular</button></div>
+</sc-if>
+<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">Navidad</div><div style="font-size:12px;color:#5E5C57">Vence el 26 dic</div></div><span style="font-size:13px;font-weight:600;color:#14485C;text-decoration:underline">Anular</span></div>
+</div>
+</div>
+<div style="padding:12px 16px 20px;background:#F6F5F2;border-top:1px solid #D8D6D0;flex:none">
+<button type="button" onClick="{{ createLink }}" style="width:100%;height:48px;border-radius:12px;background:#1F6F8B;color:#fff;border:1px solid #1F6F8B;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Crear link</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPublic }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:#DDEBF0;color:#14485C;font-size:13px;font-weight:600;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div style="flex:1;min-width:0">{{ publicBanner }}</div><button type="button" onClick="{{ goShare }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid #14485C;background:transparent;color:#14485C;font:inherit;font-size:12px;font-weight:600;cursor:pointer">Salir</button></div>
+<div style="padding:12px 16px 4px;flex:none"><h1 style="margin:0;font-size:24px;line-height:30px;font-weight:700">Cumpleaños de @vos</h1><div style="font-size:13px;color:#5E5C57;margin-top:4px">Solo lectura</div></div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:0 16px 12px">
+<sc-for list="{{ publicGroups }}" as="g" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;height:40px;color:#5E5C57;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;flex:none">{{ g.title }} · {{ g.count }}</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+<div style="display:flex;gap:12px;padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;align-items:flex-start;flex:none">
+<div style="width:64px;height:64px;flex:none;border-radius:8px;background:#E7E5DF;display:flex;align-items:center;justify-content:center;color:#6B6963"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600;font-size:15px;line-height:20px">{{ it.name }}</div>
+<div style="font-size:13px;line-height:18px;color:#5E5C57">{{ it.meta }}</div>
+<sc-if value="{{ it.hasNote }}" hint-placeholder-val="{{ true }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#F1EFE9;border:1px solid #D8D6D0;font-size:12px;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>{{ it.note }}</div>
+</sc-if>
+<sc-if value="{{ it.others }}" hint-placeholder-val="{{ false }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#E7E5DF;font-size:12px;font-weight:600;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tomado</div>
+</sc-if>
+<sc-if value="{{ it.mine }}" hint-placeholder-val="{{ false }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#DDEBF0;color:#14485C;font-size:12px;font-weight:600;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tomado por vos</div>
+</sc-if>
+<sc-if value="{{ it.canTake }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ it.onTake }}" style="width:100%;height:44px;border-radius:10px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:4px">Lo voy a comprar</button>
+</sc-if>
+<sc-if value="{{ it.needLogin }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ needAccount }}" style="width:100%;height:44px;border-radius:10px;border:1px solid #D8D6D0;background:transparent;color:#6B6963;font:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:4px">Lo voy a comprar</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</sc-for>
+</div>
+<div style="padding:12px 16px 20px;background:#fff;border-top:1px solid #D8D6D0;display:flex;flex-direction:column;gap:10px;flex:none">
+<sc-if value="{{ notViewerIn }}" hint-placeholder-val="{{ true }}">
+<div style="font-size:13px;line-height:18px;color:#5E5C57">Para marcar un regalo, entrá o creá tu cuenta.</div>
+<button type="button" onClick="{{ signIn }}" style="width:100%;height:48px;border-radius:12px;background:#1F6F8B;color:#fff;border:1px solid #1F6F8B;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Entrar o crear cuenta</button>
+</sc-if>
+<sc-if value="{{ viewerIn }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13px;line-height:18px;color:#5E5C57">Entraste con una cuenta de prueba. Lo que tomes figura como “Tomado” para los demás; el dueño no recibe ningún aviso.</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFriends }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;padding:8px 8px 8px 16px;min-height:56px;flex:none"><h1 style="margin:0;font-size:28px;line-height:34px;font-weight:700;flex:1">Amigos</h1></div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:0 16px 12px">
+<label style="display:flex;align-items:center;gap:10px;height:48px;box-sizing:border-box;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;color:#5E5C57;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input readonly value="@lucia" aria-label="Buscar por usuario" style="flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:#1F1F1D"></label>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:44px;height:44px;flex:none;border-radius:50%;background:#E7E5DF;display:flex;align-items:center;justify-content:center;font-weight:700">L</div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">@lucia</div><div style="font-size:12px;color:#5E5C57">Solo ves el usuario hasta que acepte</div></div>
+<sc-if value="{{ notRequested }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ sendRequest }}" style="height:44px;padding:0 16px;border-radius:12px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Solicitar</button>
+</sc-if>
+<sc-if value="{{ requested }}" hint-placeholder-val="{{ false }}">
+<div style="height:44px;padding:0 12px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#14485C">Enviada</div>
+</sc-if>
+</div>
+<sc-if value="{{ matiPending }}" hint-placeholder-val="{{ true }}">
+<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E5C57;padding-top:4px">Solicitudes · 1</div>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:44px;height:44px;flex:none;border-radius:50%;background:#E7E5DF;display:flex;align-items:center;justify-content:center;font-weight:700">M</div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">@mati</div><div style="font-size:12px;color:#5E5C57">Quiere ser tu amigo</div></div>
+<button type="button" onClick="{{ acceptMati }}" style="height:44px;padding:0 16px;border-radius:12px;border:1px solid #1F6F8B;background:#1F6F8B;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Aceptar</button>
+<button type="button" aria-label="Rechazar solicitud de @mati" onClick="{{ rejectMati }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+</sc-if>
+<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E5C57;padding-top:4px">Amigos · {{ friendCount }}</div>
+<button type="button" onClick="{{ openSofi }}" style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;text-align:left;color:#1F1F1D;font:inherit;cursor:pointer;flex:none">
+<div style="width:44px;height:44px;flex:none;border-radius:50%;background:#E7E5DF;display:flex;align-items:center;justify-content:center;font-weight:700">S</div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">@sofi</div><div style="font-size:12px;color:#5E5C57">{{ sofiCount }} ítems</div></div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:44px;height:44px;flex:none;border-radius:50%;background:#E7E5DF;display:flex;align-items:center;justify-content:center;font-weight:700">J</div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">@juli</div><div style="font-size:12px;color:#5E5C57">3 ítems · fuera del demo</div></div>
+</div>
+<sc-if value="{{ matiAccepted }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:44px;height:44px;flex:none;border-radius:50%;background:#E7E5DF;display:flex;align-items:center;justify-content:center;font-weight:700">M</div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">@mati</div><div style="font-size:12px;color:#5E5C57">Nuevo · fuera del demo</div></div>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFriend }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:4px;padding:8px;min-height:56px;flex:none">
+<button type="button" aria-label="Volver" onClick="{{ goFriends }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<h1 style="margin:0;font-size:18px;line-height:24px;font-weight:700;flex:1;min-width:0">@sofi</h1>
+</div>
+<button type="button" onClick="{{ goFProfile }}" style="margin:0 16px 8px;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;font:inherit;color:#1F1F1D;text-align:left;cursor:pointer;flex:none">
+<div style="width:36px;height:36px;flex:none;border-radius:50%;background:#DDEBF0;color:#14485C;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8H8a2.5 2.5 0 1 1 0-5c2 0 4 2 4 5zM12 8h4a2.5 2.5 0 1 0 0-5c-2 0-4 2-4 5z"/></svg></div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">Datos para regalar y cumpleaños</div><div style="font-size:12px;color:#5E5C57">Talles, colores favoritos</div></div>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</button>
+<div style="display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;flex:none">
+<sc-for list="{{ friendChips }}" as="chip" hint-placeholder-count="2">
+<button type="button" onClick="{{ chip.pick }}" style="{{ chip.style }}">{{ chip.label }}</button>
+</sc-for>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:0 16px 12px">
+<sc-for list="{{ friendGroups }}" as="g" hint-placeholder-count="1">
+<div style="display:flex;align-items:center;height:40px;color:#5E5C57;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;flex:none">{{ g.title }} · {{ g.count }}</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+<div style="display:flex;gap:12px;padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;align-items:flex-start;flex:none">
+<div style="width:64px;height:64px;flex:none;border-radius:8px;background:#E7E5DF;display:flex;align-items:center;justify-content:center;color:#6B6963"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600;font-size:15px;line-height:20px">{{ it.name }}</div>
+<div style="font-size:13px;line-height:18px;color:#5E5C57">{{ it.meta }}</div>
+<sc-if value="{{ it.hasNote }}" hint-placeholder-val="{{ true }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#F1EFE9;border:1px solid #D8D6D0;font-size:12px;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>{{ it.note }}</div>
+</sc-if>
+<sc-if value="{{ it.others }}" hint-placeholder-val="{{ false }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#E7E5DF;font-size:12px;font-weight:600;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tomado</div>
+</sc-if>
+<sc-if value="{{ it.mine }}" hint-placeholder-val="{{ false }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#DDEBF0;color:#14485C;font-size:12px;font-weight:600;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tomado por vos</div>
+<button type="button" onClick="{{ it.onDone }}" style="width:100%;height:44px;border-radius:10px;border:1px solid #1F6F8B;background:#1F6F8B;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:4px">Ya lo compré</button>
+</sc-if>
+<sc-if value="{{ it.done }}" hint-placeholder-val="{{ false }}">
+<div style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#DDEBF0;color:#14485C;font-size:12px;font-weight:600;line-height:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8H8a2.5 2.5 0 1 1 0-5c2 0 4 2 4 5zM12 8h4a2.5 2.5 0 1 0 0-5c-2 0-4 2-4 5z"/></svg>Lo regalaste</div>
+</sc-if>
+<sc-if value="{{ it.free }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ it.onBuy }}" style="width:100%;height:44px;border-radius:10px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:4px">Lo voy a comprar</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;padding:8px 8px 8px 16px;min-height:56px;flex:none"><h1 style="margin:0;font-size:28px;line-height:34px;font-weight:700;flex:1">Mi perfil</h1></div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:0 16px 12px">
+<div style="display:flex;gap:10px;padding:12px;border:1px dashed #8A8780;border-radius:10px;font-size:13px;line-height:18px;color:#5E5C57"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div>Todo es opcional. Solo lo ven tus amigos; nunca quien abre un link temporal.</div></div>
+<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E5C57">Cumpleaños</div>
+<div style="display:flex;gap:8px;align-items:flex-end">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;width:96px;flex:none">Día<input type="number" min="1" max="31" value="{{ bDay }}" onInput="{{ onDay }}" placeholder="Ej.: 18" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;flex:1;min-width:0">Mes<select onChange="{{ onMonth }}" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D">
+<sc-for list="{{ monthOpts }}" as="m" hint-placeholder-count="12"><option value="{{ m.value }}" selected="{{ m.selected }}">{{ m.label }}</option></sc-for>
+</select></label>
+</div>
+<span style="font-size:12px;color:#5E5C57;line-height:16px;margin-top:-6px">No pedimos el año.</span>
+<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E5C57">Datos para regalar</div>
+<sc-for list="{{ profFields }}" as="f" hint-placeholder-count="5">
+<sc-if value="{{ f.normal }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:4px;align-items:flex-end">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;flex:1;min-width:0">{{ f.label }}<input value="{{ f.value }}" onInput="{{ f.onInput }}" placeholder="{{ f.placeholder }}" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+<button type="button" aria-label="{{ f.removeLabel }}" onClick="{{ f.ask }}" style="width:48px;height:48px;flex:none;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+</sc-if>
+<sc-if value="{{ f.confirming }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="{{ f.removeLabel }}" style="padding:12px;background:#fff;border:1px solid #8A8780;border-radius:12px;display:flex;flex-direction:column;gap:10px">
+<div style="font-weight:600;font-size:15px;line-height:20px">¿Quitar “{{ f.label }}”?</div>
+<div style="font-size:13px;line-height:18px;color:#5E5C57">{{ f.confirmHint }}</div>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ f.remove }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #1F1F1D;background:#1F1F1D;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Quitar</button>
+<button type="button" onClick="{{ f.cancel }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Cancelar</button>
+</div>
+</div>
+</sc-if>
+</sc-for>
+<sc-if value="{{ newFieldClosed }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ openNewField }}" style="height:48px;border-radius:12px;border:1px dashed #8A8780;background:transparent;color:#5E5C57;font:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar dato</button>
+</sc-if>
+<sc-if value="{{ newFieldOpen }}" hint-placeholder-val="{{ false }}">
+<div style="padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;display:flex;flex-direction:column;gap:10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Nombre del dato<input value="{{ newFieldLabel }}" onInput="{{ onNewFieldLabel }}" placeholder="Ej.: Talle de campera" style="height:48px;box-sizing:border-box;width:100%;border:1px solid #8A8780;border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;font-weight:400;color:#1F1F1D"></label>
+<sc-if value="{{ newFieldError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="font-size:13px;line-height:18px;color:#9B2C2C;font-weight:600">{{ newFieldError }}</div>
+</sc-if>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ addField }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #1F6F8B;background:#1F6F8B;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Agregar</button>
+<button type="button" onClick="{{ closeNewField }}" style="flex:1;height:44px;border-radius:10px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Cancelar</button>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="padding:12px 16px 12px;background:#F6F5F2;border-top:1px solid #D8D6D0;flex:none">
+<button type="button" onClick="{{ saveProfile }}" style="width:100%;height:48px;border-radius:12px;background:#1F6F8B;color:#fff;border:1px solid #1F6F8B;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Guardar perfil</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFProfile }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:4px;padding:8px;min-height:56px;flex:none">
+<button type="button" aria-label="Volver" onClick="{{ backToFriend }}" style="width:44px;height:44px;border:0;background:transparent;color:#1F1F1D;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<h1 style="margin:0;font-size:18px;line-height:24px;font-weight:700;flex:1;min-width:0">Datos de @sofi</h1>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:0 16px 12px">
+<div style="display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px">
+<div style="width:44px;height:44px;flex:none;border-radius:50%;background:#DDEBF0;color:#14485C;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+<div style="flex:1;min-width:0"><div style="font-size:12px;color:#5E5C57">Cumpleaños</div><div style="font-weight:600;font-size:15px">12 de julio</div></div>
+</div>
+<button type="button" onClick="{{ addToCalendar }}" style="height:48px;border-radius:12px;border:1px solid #1F6F8B;background:#1F6F8B;color:#fff;font:inherit;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Agregar al calendario</button>
+<span style="font-size:12px;color:#5E5C57;line-height:16px;margin-top:-6px">Descarga un evento que se repite todos los años y se abre en tu app de calendario.</span>
+<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5E5C57">Datos para regalar</div>
+<div style="display:flex;flex-direction:column;background:#fff;border:1px solid #D8D6D0;border-radius:12px">
+<sc-for list="{{ sofiData }}" as="d" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 14px;border-bottom:1px solid #D8D6D0;font-size:15px"><span style="color:#5E5C57;font-size:13px">{{ d.label }}</span><span style="font-weight:600;text-align:right">{{ d.value }}</span></div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAlerts }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;padding:8px 8px 8px 16px;min-height:56px;flex:none"><h1 style="margin:0;font-size:28px;line-height:34px;font-weight:700;flex:1">Avisos</h1></div>
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:0 16px 12px">
+<sc-for list="{{ sofiAlerts }}" as="n" hint-placeholder-count="1">
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:10px;height:10px;flex:none;border-radius:50%;background:#1F6F8B;margin-top:6px"></div>
+<div style="width:36px;height:36px;flex:none;border-radius:50%;background:#DDEBF0;color:#14485C;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8H8a2.5 2.5 0 1 1 0-5c2 0 4 2 4 5zM12 8h4a2.5 2.5 0 1 0 0-5c-2 0-4 2-4 5z"/></svg></div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px;line-height:20px">Alguien te regaló “{{ n.name }}”</div><div style="font-size:12px;color:#5E5C57;margin-top:2px">Hace un momento</div>
+<button type="button" onClick="{{ goListSofi }}" style="margin-top:6px;height:44px;padding:0 16px;border-radius:12px;border:1px solid #8A8780;background:transparent;color:#1F1F1D;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Ver en mi lista</button></div>
+</div>
+</sc-for>
+<sc-if value="{{ sofiEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="padding:20px 12px;text-align:center;font-size:14px;color:#5E5C57">Todavía no hay avisos nuevos.</div>
+</sc-if>
+<sc-if value="{{ isVos }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ ownerAlerts }}" as="a" hint-placeholder-count="1">
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:10px;height:10px;flex:none;border-radius:50%;background:#1F6F8B;margin-top:6px"></div>
+<div style="width:36px;height:36px;flex:none;border-radius:50%;background:#DDEBF0;color:#14485C;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8H8a2.5 2.5 0 1 1 0-5c2 0 4 2 4 5zM12 8h4a2.5 2.5 0 1 0 0-5c-2 0-4 2-4 5z"/></svg></div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px;line-height:20px">{{ a.text }}</div><div style="font-size:12px;color:#5E5C57;margin-top:2px">Hace un momento</div></div>
+</div>
+</sc-for>
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:10px;flex:none"></div>
+<div style="width:36px;height:36px;flex:none;border-radius:50%;background:#E7E5DF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v8h14v-8M12 8v12M12 8H8a2.5 2.5 0 1 1 0-5c2 0 4 2 4 5zM12 8h4a2.5 2.5 0 1 0 0-5c-2 0-4 2-4 5z"/></svg></div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px;line-height:20px">Alguien te regaló “Taza de cerámica artesanal”</div><div style="font-size:12px;color:#5E5C57;margin-top:2px">Ayer</div></div>
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px 12px;background:#fff;border:1px solid #D8D6D0;border-radius:12px;flex:none">
+<div style="width:10px;flex:none"></div>
+<div style="width:36px;height:36px;flex:none;border-radius:50%;background:#E7E5DF;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px;line-height:20px">Tu link “Navidad” vence en 3 días</div><div style="font-size:12px;color:#5E5C57;margin-top:2px">Hace 3 días</div></div>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;background:#fff;border-top:1px solid #D8D6D0;flex:none">
+<button type="button" onClick="{{ goList }}" style="{{ tabListStyle }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Mi lista</button>
+<sc-if value="{{ isVos }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ goFriends }}" style="{{ tabFriendsStyle }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></svg>Amigos</button>
+</sc-if>
+<button type="button" onClick="{{ goAlerts }}" style="{{ tabAlertsStyle }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Avisos
+<sc-if value="{{ alertBadge }}" hint-placeholder-val="{{ false }}">
+<span style="position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#1F6F8B;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px">{{ alertCount }}</span>
+</sc-if>
+</button>
+<sc-if value="{{ isVos }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ goProfile }}" style="{{ tabProfileStyle }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6 8-6s7.2 1.8 8 6"/></svg>Perfil</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div style="{{ toastStyle }}">
+<div>{{ toast }}</div>
+<sc-if value="{{ toastAction }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ viewAsSofi }}" style="align-self:flex-start;height:44px;padding:0 16px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer">Ver como @sofi</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showConfirm }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(31,31,29,.55)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:12px 20px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="width:40px;height:4px;border-radius:2px;background:#D8D6D0;align-self:center"></div>
+<h2 style="margin:0;font-size:20px;line-height:26px;font-weight:700">¿Ya lo compraste?</h2>
+<div style="display:flex;gap:12px;align-items:center;padding:10px;background:#F6F5F2;border:1px solid #D8D6D0;border-radius:12px"><div style="width:48px;height:48px;flex:none;border-radius:8px;background:#E7E5DF;display:flex;align-items:center;justify-content:center;color:#6B6963"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></div><div style="font-weight:600;font-size:15px">{{ confirmName }}</div></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<button type="button" onClick="{{ confirmGift }}" style="width:100%;height:48px;border-radius:12px;background:#1F6F8B;color:#fff;border:1px solid #1F6F8B;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Ya lo compré</button>
+<div style="font-size:12px;line-height:16px;color:#5E5C57">Le avisamos que alguien le regaló esto. No decimos quién.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<button type="button" onClick="{{ closeConfirm }}" style="width:100%;height:48px;border-radius:12px;background:transparent;color:#1F1F1D;border:1px solid #8A8780;font:inherit;font-weight:600;font-size:15px;cursor:pointer">Solo lo reservo</button>
+<div style="font-size:12px;line-height:16px;color:#5E5C57">Queda como “Tomado” para los demás. No se avisa todavía.</div>
+</div>
+<div style="display:flex;justify-content:center"><button type="button" onClick="{{ closeConfirm }}" style="height:44px;padding:0 16px;border:0;background:transparent;color:#14485C;font:inherit;font-weight:600;font-size:15px;text-decoration:underline;cursor:pointer">Cancelar</button></div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+  super(props);
+  this.state = {
+    screen: 'list', who: 'vos', filter: 'Todo',
+    sections: ['Ropa', 'Hogar', 'Hobby'], secMenuOpen: false, newSecMode: '', newSecName: '',
+    addNote: 'Talle M, color negro', addSection: 'Ropa', nextId: 5,
+    editId: null, editLink: '', editName: '', rmItemAsk: false, bDay: '18', bMonth: '3', newFieldError: '', rmId: null, newFieldOpen: false, newFieldLabel: '', nextField: 6,
+    fields: [
+      { id: 'f1', label: 'Talle de remera', placeholder: 'Ej.: M', value: 'M', custom: false },
+      { id: 'f2', label: 'Talle de pantalón', placeholder: 'Ej.: 40', value: '', custom: false },
+      { id: 'f3', label: 'Talle de zapatillas', placeholder: 'Ej.: 42', value: '42', custom: false },
+      { id: 'f4', label: 'Altura', placeholder: 'Ej.: 1,75 m', value: '', custom: false },
+      { id: 'f5', label: 'Colores favoritos', placeholder: 'Ej.: verde, negro', value: '', custom: false }
+    ],
+    expiry: '2026-11-20', calOpen: false, calYear: 2026, calMonth: 10,
+    shareSel: { Ropa: true, Hogar: false, Hobby: true }, shareNotes: true, linkCreated: false, linkEnded: false, endMsg: '', ownerAlerts: [], viewerIn: false,
+    requested: false, mati: 'pending', confirmId: null, toast: '', toastAction: false,
+    myItems: [
+      { id: 'v1', name: 'Zapatillas urbanas blancas', store: 'tienda-ejemplo.com.ar', price: '$89.900', section: 'Ropa', note: 'Talle 42', gifted: false, takenOthers: true, linkTaken: 'none' },
+      { id: 'v2', name: 'Taza de cerámica artesanal', store: 'tienda-ejemplo.com.ar', price: '$9.500', section: 'Hogar', note: '', gifted: true, takenOthers: false, linkTaken: 'none' },
+      { id: 'v3', name: 'Lámpara de escritorio', store: 'mercadolibre.com.ar', price: '$31.200', section: 'Hogar', note: '', gifted: false, takenOthers: false, linkTaken: 'none' },
+      { id: 'v4', name: 'Set de acuarelas', store: 'tienda-ejemplo.com.ar', price: '$18.700', section: 'Hobby', note: 'Caja de 24', gifted: false, takenOthers: false, linkTaken: 'none' }
+    ],
+    sofiItems: [
+      { id: 's1', name: 'Buzo canguro gris', store: 'tienda-ejemplo.com.ar', price: '$42.000', section: 'Ropa', note: 'Talle S', taken: 'none', gifted: false },
+      { id: 's2', name: 'Mochila urbana', store: 'mercadolibre.com.ar', price: '$38.500', section: 'Ropa', note: '', taken: 'none', gifted: false },
+      { id: 's3', name: 'Gorra de lana', store: 'tienda-ejemplo.com.ar', price: '$12.300', section: 'Ropa', note: 'Color mostaza', taken: 'others', gifted: false }
+    ]
+  };
+}
+renderVals() {
+  const s = this.state;
+  const sc = s.screen;
+  const isVos = s.who === 'vos';
+  const reset = { toast: '', toastAction: false, filter: 'Todo', viewerIn: false, calOpen: false, rmItemAsk: false, newFieldOpen: false, newFieldLabel: '', newFieldError: '', rmId: null, newSecMode: '', newSecName: '', secMenuOpen: false };
+  const go = (screen, extra) => this.setState(Object.assign({ screen: screen }, reset, extra || {}));
+  const uniq = (list) => { const out = []; list.forEach((x) => { if (out.indexOf(x.section) < 0) out.push(x.section); }); return out; };
+  const ownSections = isVos ? s.sections : uniq(s.sofiItems);
+  const group = (list, map, secs) => secs
+    .filter((sec) => s.filter === 'Todo' || s.filter === sec)
+    .map((sec) => ({ title: sec, items: list.filter((x) => x.section === sec).map(map) }))
+    .filter((g) => g.items.length > 0)
+    .map((g) => ({ title: g.title, count: g.items.length, items: g.items }));
+  const setSofi = (id, patch) => this.setState({ sofiItems: s.sofiItems.map((x) => (x.id === id ? Object.assign({}, x, patch) : x)) });
+  const own = isVos ? s.myItems : s.sofiItems;
+  const chipStyle = (on) => 'height:40px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;flex:none;cursor:pointer;' + (on ? 'background:#1F1F1D;color:#fff;border:1px solid #1F1F1D' : 'background:transparent;color:#1F1F1D;border:1px solid #8A8780');
+  const mkChips = (secs) => ['Todo'].concat(secs).map((l) => ({ label: l, style: chipStyle(s.filter === l), pick: () => this.setState({ filter: l }) }));
+  const tabBase = 'position:relative;flex:1;height:64px;border:0;background:transparent;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;';
+  const tabStyle = (on) => tabBase + (on ? 'border-top:3px solid #1F6F8B;color:#1F1F1D;font-weight:700' : 'border-top:3px solid transparent;color:#5E5C57;font-weight:500');
+  const optStyle = (on) => 'width:100%;height:48px;padding:0 14px;border:0;border-bottom:1px solid #D8D6D0;display:flex;align-items:center;justify-content:space-between;font:inherit;font-size:15px;color:#1F1F1D;text-align:left;cursor:pointer;background:' + (on ? '#F1EFE9' : '#fff');
+  const sofiGifts = s.sofiItems.filter((x) => x.gifted);
+  const confirmItem = s.sofiItems.find((x) => x.id === s.confirmId);
+
+  const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const MS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const DS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const pad2 = (n) => (n < 10 ? '0' : '') + n;
+  const isoOf = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  const ep = s.expiry.split('-').map(Number);
+  const exp = new Date(ep[0], ep[1] - 1, ep[2]);
+  const today = new Date(2026, 10, 5);
+  const minD = new Date(2026, 10, 6);
+  const maxD = new Date(2027, 1, 3);
+  const first = new Date(s.calYear, s.calMonth, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const dim = new Date(s.calYear, s.calMonth + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < offset; i++) cells.push({ real: false });
+  for (let d = 1; d <= dim; d++) {
+    const dt = new Date(s.calYear, s.calMonth, d);
+    const key = isoOf(dt);
+    const sel = key === s.expiry;
+    const dis = dt < minD || dt > maxD;
+    const isToday = key === isoOf(today);
+    cells.push({
+      real: true, label: d, disabled: dis,
+      aria: d + ' de ' + MONTHS[s.calMonth].toLowerCase() + ' de ' + s.calYear,
+      style: 'width:100%;height:44px;border-radius:10px;font:inherit;font-size:15px;font-weight:' + (sel ? 700 : 500) + ';cursor:' + (dis ? 'default' : 'pointer') + ';' + (sel ? 'background:#1F6F8B;color:#fff;border:1px solid #1F6F8B' : 'background:transparent;color:' + (dis ? '#8A8780' : '#1F1F1D') + ';border:1px solid ' + (isToday ? '#8A8780' : 'transparent')),
+      pick: () => this.setState({ expiry: key, calOpen: false })
+    });
+  }
+  while (cells.length % 7 !== 0) cells.push({ real: false });
+  const calWeeks = [];
+  for (let i = 0; i < cells.length; i += 7) calWeeks.push({ cells: cells.slice(i, i + 7) });
+  const ym = s.calYear * 12 + s.calMonth;
+  const moveMonth = (delta) => { const t = s.calYear * 12 + s.calMonth + delta; this.setState({ calYear: Math.floor(t / 12), calMonth: t % 12 }); };
+  const expiryShort = exp.getDate() + ' ' + MS[exp.getMonth()];
+
+  const sharedItems = s.myItems.filter((x) => !!s.shareSel[x.section]);
+  const settle = () => s.myItems.map((x) => (x.linkTaken === 'viewer' ? Object.assign({}, x, { gifted: true, linkTaken: 'none' }) : x));
+  const takenCount = s.myItems.filter((x) => x.linkTaken === 'viewer').length;
+  const finishLink = (endMsg, head) => {
+    const alerts = takenCount > 0 ? [{ text: head + ': tu lista se actualizó y te regalaron ' + takenCount + (takenCount === 1 ? ' artículo.' : ' artículos.') }] : [];
+    this.setState({ linkEnded: true, endMsg: endMsg + ' Tu lista ya se actualizó.', myItems: settle(), ownerAlerts: alerts.concat(s.ownerAlerts), calOpen: false });
+  };
+
+  const editItem = s.myItems.find((x) => x.id === s.editId);
+  const hostOf = (u) => { const m = /^(?:https?:\/\/)?(?:www\.)?([^\/\s]+)/.exec(u.trim()); return m ? m[1] : ''; };
+  const saveAdd = () => go('list', {
+    nextId: s.nextId + 1, filter: 'Todo',
+    myItems: s.myItems.concat([{ id: 'v' + s.nextId, name: 'Remera básica de algodón', store: 'mercadolibre.com.ar', price: '$24.900', section: s.addSection, note: s.addNote, gifted: false, takenOthers: false, linkTaken: 'none' }])
+  });
+  const saveEdit = () => {
+    const nm = s.editName.trim();
+    if (!nm) { this.setState({ toast: 'El producto necesita un nombre.', toastAction: false }); return; }
+    go('list', {
+      myItems: s.myItems.map((x) => (x.id === s.editId ? Object.assign({}, x, { name: nm, link: s.editLink.trim(), store: hostOf(s.editLink) || x.store, section: s.addSection, note: s.addNote.trim() }) : x)),
+      toast: 'Cambios guardados.', toastAction: false
+    });
+  };
+  const toastBottom = sc === 'public' ? 150 : (sc === 'add' || sc === 'edit' || sc === 'share' || sc === 'profile') ? 100 : 80;
+
+  return {
+    isSofi: !isVos, isVos: isVos,
+    isList: sc === 'list', isAdd: sc === 'add' || sc === 'edit', isShare: sc === 'share', isPublic: sc === 'public',
+    isProfile: sc === 'profile', isFProfile: sc === 'fprofile',
+    isFriends: sc === 'friends', isFriend: sc === 'friend', isAlerts: sc === 'alerts',
+    showTabs: sc === 'list' || sc === 'friends' || sc === 'friend' || sc === 'alerts' || sc === 'profile' || sc === 'fprofile',
+    tabListStyle: tabStyle(sc === 'list'),
+    tabFriendsStyle: tabStyle(sc === 'friends' || sc === 'friend' || sc === 'fprofile'),
+    tabProfileStyle: tabStyle(sc === 'profile'),
+    tabAlertsStyle: tabStyle(sc === 'alerts'),
+    alertBadge: !isVos && sofiGifts.length > 0, alertCount: sofiGifts.length,
+    goList: () => go('list'), goAdd: () => go('add'), goShare: () => go('share'), goPublic: () => go('public'),
+    goFriends: () => go('friends'), goProfile: () => go('profile'), goFProfile: () => go('fprofile'), backToFriend: () => go('friend'), goAlerts: () => go('alerts'),
+    goListSofi: () => go('list'),
+    backToMe: () => go('list', { who: 'vos' }),
+    viewAsSofi: () => go('alerts', { who: 'sofi' }),
+
+    chips: mkChips(ownSections), friendChips: mkChips(uniq(s.sofiItems)),
+    ownGroups: group(own, (x) => ({ open: isVos ? () => go('edit', { editId: x.id, editLink: x.link || ('https://www.' + x.store + '/producto'), editName: x.name, addSection: x.section, addNote: x.note || '' }) : () => {}, name: x.name, meta: x.store + ' · ' + x.price, hasNote: !!x.note, note: x.note, gifted: x.gifted }), ownSections),
+    ownEmpty: group(own, (x) => x, ownSections).length === 0,
+    friendGroups: group(s.sofiItems, (x) => ({
+      name: x.name, meta: x.store + ' · ' + x.price, hasNote: !!x.note, note: x.note,
+      free: x.taken === 'none', others: x.taken === 'others',
+      mine: x.taken === 'me' && !x.gifted, done: x.taken === 'me' && x.gifted,
+      onBuy: () => setSofi(x.id, { taken: 'me' }),
+      onDone: () => this.setState({ confirmId: x.id })
+    }), uniq(s.sofiItems)),
+
+    startNewList: () => this.setState({ newSecMode: 'list', newSecName: '' }),
+    startNewAdd: () => this.setState({ newSecMode: 'add', newSecName: '', secMenuOpen: false }),
+    cancelNewSec: () => this.setState({ newSecMode: '', newSecName: '' }),
+    showNewList: sc === 'list' && isVos && s.newSecMode === 'list',
+    showNewAdd: (sc === 'add' || sc === 'edit') && s.newSecMode === 'add',
+    newSecName: s.newSecName,
+    onNewSecName: (e) => this.setState({ newSecName: e.target.value }),
+    createSection: () => {
+      const name = s.newSecName.trim();
+      if (!name) return;
+      const found = s.sections.find((x) => x.toLowerCase() === name.toLowerCase());
+      const finalName = found || name;
+      const sel = Object.assign({}, s.shareSel);
+      if (!found) sel[finalName] = false;
+      const patch = { sections: found ? s.sections : s.sections.concat([finalName]), shareSel: sel, newSecMode: '', newSecName: '', secMenuOpen: false };
+      if (s.newSecMode === 'add') patch.addSection = finalName; else patch.filter = finalName;
+      this.setState(patch);
+    },
+
+    addSection: s.addSection, addNote: s.addNote,
+    isEditMode: sc === 'edit', isAddMode: sc !== 'edit', addTitle: sc === 'edit' ? 'Editar producto' : 'Agregar producto',
+    saveLabel: sc === 'edit' ? 'Guardar cambios' : 'Guardar en mi lista', saveAction: sc === 'edit' ? saveEdit : saveAdd,
+    editLink: s.editLink, editName: s.editName,
+    onEditLink: (e) => this.setState({ editLink: e.target.value }), onEditName: (e) => this.setState({ editName: e.target.value }),
+    editTaken: !!(editItem && (editItem.takenOthers || editItem.gifted || editItem.linkTaken === 'viewer')),
+    rmItemAsk: s.rmItemAsk, rmItemClosed: !s.rmItemAsk,
+    askRmItem: () => this.setState({ rmItemAsk: true, secMenuOpen: false }),
+    cancelRmItem: () => this.setState({ rmItemAsk: false }),
+    doRmItem: () => go('list', { myItems: s.myItems.filter((x) => x.id !== s.editId), toast: 'Eliminaste “' + s.editName + '”.', toastAction: false }),
+    secMenuOpen: s.secMenuOpen,
+    toggleSecMenu: () => this.setState({ secMenuOpen: !s.secMenuOpen, newSecMode: '' }),
+    secOptions: s.sections.map((sec) => ({ label: sec, selected: sec === s.addSection, style: optStyle(sec === s.addSection), pick: () => this.setState({ addSection: sec, secMenuOpen: false }) })),
+    onNote: (e) => this.setState({ addNote: e.target.value }),
+    saveItem: saveAdd,
+    saveItemOld: () => go('list', {
+      nextId: s.nextId + 1,
+      filter: 'Todo',
+      myItems: s.myItems.concat([{ id: 'v' + s.nextId, name: 'Remera básica de algodón', store: 'mercadolibre.com.ar', price: '$24.900', section: s.addSection, note: s.addNote, gifted: false, takenOthers: false, linkTaken: 'none' }])
+    }),
+
+    expiryLabel: DS[exp.getDay()] + ' ' + exp.getDate() + ' ' + MS[exp.getMonth()] + ' ' + exp.getFullYear(),
+    expiryShort: expiryShort,
+    calOpen: s.calOpen, calWeeks: calWeeks, monthLabel: MONTHS[s.calMonth] + ' ' + s.calYear,
+    prevDisabled: ym <= 2026 * 12 + 10, nextDisabled: ym >= 2027 * 12 + 1,
+    prevMonth: () => moveMonth(-1), nextMonth: () => moveMonth(1),
+    toggleCal: () => this.setState({ calOpen: !s.calOpen, calYear: exp.getFullYear(), calMonth: exp.getMonth() }),
+
+    shareRows: s.sections.map((sec) => ({
+      label: sec, sub: s.myItems.filter((x) => x.section === sec).length + ' ítems',
+      checked: !!s.shareSel[sec],
+      toggle: () => { const sel = Object.assign({}, s.shareSel); sel[sec] = !sel[sec]; this.setState({ shareSel: sel }); }
+    })),
+    shareNotes: s.shareNotes, toggleNotes: () => this.setState({ shareNotes: !s.shareNotes }),
+    linkCreated: s.linkCreated, linkActive: s.linkCreated && !s.linkEnded, linkEnded: s.linkEnded, endMsg: s.endMsg,
+    activeLinks: s.linkCreated && !s.linkEnded ? 2 : 1,
+    createLink: () => this.setState({ linkCreated: true, linkEnded: false, endMsg: '' }),
+    expireLink: () => finishLink('Venció el ' + expiryShort + '.', 'Venció tu link “Cumpleaños”'),
+    annulLink: () => finishLink('Lo anulaste.', 'Anulaste tu link “Cumpleaños”'),
+    publicBanner: s.linkEnded ? 'Este link ya terminó' : 'Link temporal · vence el ' + expiryShort,
+    copyLink: () => this.setState({ toast: 'Link copiado.', toastAction: false }),
+
+    publicGroups: s.sections
+      .filter((sec) => !!s.shareSel[sec])
+      .map((sec) => ({ title: sec, items: s.myItems.filter((x) => x.section === sec).map((x) => ({
+        name: x.name, meta: x.store + ' · ' + x.price, hasNote: s.shareNotes && !!x.note, note: x.note,
+        others: x.takenOthers || x.gifted, mine: x.linkTaken === 'viewer',
+        canTake: s.viewerIn && !s.linkEnded && !x.takenOthers && !x.gifted && x.linkTaken !== 'viewer',
+        needLogin: !s.viewerIn && !s.linkEnded && !x.takenOthers && !x.gifted && x.linkTaken !== 'viewer',
+        onTake: () => {
+          const upd = s.myItems.map((y) => (y.id === x.id ? Object.assign({}, y, { linkTaken: 'viewer' }) : y));
+          const allDone = sharedItems.every((y) => y.takenOthers || y.gifted || y.linkTaken === 'viewer' || y.id === x.id);
+          if (allDone) {
+            const n = upd.filter((y) => y.linkTaken === 'viewer').length;
+            this.setState({
+              myItems: upd.map((y) => (y.linkTaken === 'viewer' ? Object.assign({}, y, { gifted: true, linkTaken: 'none' }) : y)),
+              linkEnded: true, endMsg: 'Se tomaron todos los artículos. Tu lista ya se actualizó.',
+              ownerAlerts: [{ text: 'Te regalaron todos los artículos de la lista “Cumpleaños”.' }].concat(s.ownerAlerts),
+              toast: 'Tomaste el último artículo: el link terminó. El dueño recibe un único aviso.', toastAction: false
+            });
+          } else {
+            this.setState({ myItems: upd, toast: 'Listo: queda como “Tomado” para los demás. El dueño no recibe ningún aviso.', toastAction: false });
+          }
+        }
+      })) }))
+      .filter((g) => g.items.length > 0)
+      .map((g) => ({ title: g.title, count: g.items.length, items: g.items })),
+    viewerIn: s.viewerIn, notViewerIn: !s.viewerIn,
+    signIn: () => this.setState({ viewerIn: true, toast: 'Entraste con una cuenta de prueba.', toastAction: false }),
+    needAccount: () => this.setState({ toast: 'Entrá o creá tu cuenta para marcar un regalo.', toastAction: false }),
+
+    notRequested: !s.requested, requested: s.requested, sendRequest: () => this.setState({ requested: true }),
+    matiPending: s.mati === 'pending', matiAccepted: s.mati === 'accepted',
+    acceptMati: () => this.setState({ mati: 'accepted' }), rejectMati: () => this.setState({ mati: 'rejected' }),
+    friendCount: 2 + (s.mati === 'accepted' ? 1 : 0), sofiCount: s.sofiItems.length,
+    openSofi: () => go('friend'),
+    showConfirm: sc === 'friend' && !!confirmItem, confirmName: confirmItem ? confirmItem.name : '',
+    closeConfirm: () => this.setState({ confirmId: null }),
+    confirmGift: () => {
+      const id = s.confirmId;
+      this.setState({
+        sofiItems: s.sofiItems.map((x) => (x.id === id ? Object.assign({}, x, { taken: 'me', gifted: true }) : x)),
+        confirmId: null, toast: '@sofi va a ver “Alguien te regaló ' + (confirmItem ? confirmItem.name : '') + '”. No dice quién.', toastAction: true
+      });
+    },
+    ownerAlerts: s.ownerAlerts,
+    bDay: s.bDay, onDay: (e) => this.setState({ bDay: e.target.value }), onMonth: (e) => this.setState({ bMonth: e.target.value }),
+    monthOpts: MONTHS.map((m, i) => ({ value: String(i + 1), label: m, selected: String(i + 1) === s.bMonth })),
+    profFields: s.fields.map((f) => ({
+      label: f.label, value: f.value, placeholder: f.placeholder, removeLabel: 'Quitar ' + f.label,
+      normal: s.rmId !== f.id, confirming: s.rmId === f.id,
+      confirmHint: f.value ? 'Se borra también lo que escribiste (“' + f.value + '”).' : 'Todavía no escribiste nada en este dato.',
+      onInput: (e) => { const v = e.target.value; this.setState({ fields: s.fields.map((x) => (x.id === f.id ? Object.assign({}, x, { value: v }) : x)) }); },
+      ask: () => this.setState({ rmId: f.id, newFieldOpen: false }),
+      cancel: () => this.setState({ rmId: null }),
+      remove: () => this.setState({ fields: s.fields.filter((x) => x.id !== f.id), rmId: null, toast: 'Quitaste “' + f.label + '”. No olvides guardar el perfil.', toastAction: false })
+    })),
+    newFieldClosed: !s.newFieldOpen, newFieldOpen: s.newFieldOpen, newFieldLabel: s.newFieldLabel, newFieldError: s.newFieldError,
+    openNewField: () => this.setState({ newFieldOpen: true, newFieldLabel: '', newFieldError: '', rmId: null }),
+    closeNewField: () => this.setState({ newFieldOpen: false, newFieldLabel: '', newFieldError: '' }),
+    onNewFieldLabel: (e) => this.setState({ newFieldLabel: e.target.value, newFieldError: '' }),
+    addField: () => {
+      const l = s.newFieldLabel.trim();
+      if (!l) { this.setState({ newFieldError: 'Escribí un nombre para el dato.' }); return; }
+      if (s.fields.some((x) => x.label.toLowerCase() === l.toLowerCase())) { this.setState({ newFieldError: 'Ya tenés un dato con ese nombre.' }); return; }
+      this.setState({ fields: s.fields.concat([{ id: 'f' + s.nextField, label: l, placeholder: 'Escribilo acá', value: '', custom: true }]), nextField: s.nextField + 1, newFieldOpen: false, newFieldLabel: '', newFieldError: '', toast: 'Agregaste “' + l + '”. Completalo cuando quieras.', toastAction: false });
+    },
+    saveProfile: () => this.setState({ toast: 'Perfil guardado.', toastAction: false }),
+    addToCalendar: () => this.setState({ toast: 'Se descargó cumple-sofi.ics: se repite todos los años el 12 de julio.', toastAction: false }),
+    sofiData: [{ label: 'Talle de remera', value: 'S' }, { label: 'Talle de pantalón', value: '38' }, { label: 'Talle de zapatillas', value: '37' }, { label: 'Colores favoritos', value: 'Mostaza, verde' }],
+    sofiAlerts: sofiGifts.map((x) => ({ name: x.name })), sofiEmpty: !isVos && sofiGifts.length === 0,
+    hasToast: !!s.toast, toast: s.toast, toastAction: s.toastAction,
+    toastStyle: 'position:absolute;left:16px;right:16px;bottom:' + toastBottom + 'px;background:#1F1F1D;color:#fff;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:20px'
+  };
+}
+}
+</script>
+</body>
+</html>

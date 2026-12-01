@@ -1,0 +1,52 @@
+# Especificación de producto
+
+Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de mercado: wishlist social con compra para terceros" en la cuenta de la persona.
+
+## Pantallas (prototipo)
+1. **Mi lista**: secciones como pills (Todo + secciones + "+ Sección" que crea una al instante), cards agrupadas por sección, botón Agregar, ícono de compartir. Tocar una card abre Editar.
+2. **Agregar producto**: pegar link → se traen nombre/tienda/precio ("Datos encontrados"; alternativa de carga manual) → Sección (dropdown + "Nueva sección") → Nota opcional (talle, color; sin datos personales).
+2c. **Editar producto**: link, nombre, sección, nota, Eliminar con confirmación inline. Si el producto ya fue tomado, aviso de que cambiarlo no notifica a quien lo tomó.
+3. **Link temporal**: ocasión, fecha de vencimiento elegida en calendario (mañana a 90 días), qué secciones se comparten, mostrar notas sí/no, links activos con Anular. Crear → copiar / ver como lo ve otra persona. Botones de demo "Simular vencimiento" (solo prototipo).
+4. **Vista pública del link**: solo lectura, sin cuenta; para "Lo voy a comprar" hace falta cuenta.
+5. **Amigos**: buscar por @usuario → Solicitar; solicitudes recibidas (aceptar/rechazar); lista de amigos.
+6. **Lista de un amigo**: pills de sección, "Lo voy a comprar" (reserva), "Ya lo compré" (confirma), acceso a Datos para regalar.
+7. **Confirmar compra** (bottom sheet): "Ya lo compré" (notifica anónimo) / "Solo lo reservo" (queda Tomado, sin aviso).
+8. **Avisos**: "Alguien te regaló X", link por vencer, solicitud aceptada.
+9/10. **Mi perfil**: cumpleaños (día y mes, sin año) + datos para regalar opcionales con placeholders (talle de remera, pantalón, zapatillas, altura, colores favoritos), "Agregar dato" propio con validación (vacío o repetido), X por dato con confirmación inline, Guardar.
+11. **Datos de un amigo**: cumpleaños + "Agregar al calendario" (descarga `.ics` con `RRULE:FREQ=YEARLY`) + sus datos completados.
+
+## Reglas de negocio
+- **Perfiles privados**: solo se ve la lista de alguien tras amistad mutua (solicitud + aceptación). Buscando, solo se ve el @usuario.
+- **Estados de un ítem (desde la lista de un amigo)**: libre → *reservado* ("Lo voy a comprar"; otros lo ven "Tomado", sin saber quién) → *regalado* ("Ya lo compré"; el dueño recibe "Alguien te regaló X" y su ítem pasa a "Regalado"). "Solo lo reservo" no notifica.
+- **Link temporal** (solo lectura, no requiere cuenta para ver, sí para marcar):
+  - Lo que se toma figura "Tomado" para los demás. **El dueño no recibe notificación y su lista no cambia mientras el link está activo.**
+  - Al **vencer o anularse** el link, la lista del dueño se actualiza (los tomados pasan a "Regalado") y recibe un único aviso resumen si hubo al menos uno.
+  - Si se toman **todos** los artículos compartidos, el link termina antes: la lista se actualiza y el dueño recibe "Te regalaron todos los artículos de la lista X".
+- **Secciones**: el dueño crea secciones libres (Ropa, Hogar, Hobby…); nombre repetido (sin distinguir mayúsculas) reutiliza la existente. En un link se elige qué secciones se muestran.
+- **Perfil**: nada obligatorio; visible solo para amigos, nunca en links temporales. El cumpleaños exporta quien lo mira (para recordar el de su amigo).
+- **Notas por producto**: texto corto pensado para talle/color/modelo.
+
+## Modelo de datos (propuesta)
+- `User(id, handle unique, display_name, birthday_day, birthday_month, created_at)`
+- `ProfileField(id, user_id, label, value, position)`
+- `Friendship(id, requester_id, addressee_id, status[pending|accepted|rejected], created_at)`
+- `Section(id, user_id, name, position)`
+- `Item(id, user_id, section_id, url, title, store, price, note, image_url, created_at)`
+- `ItemClaim(id, item_id, claimer_id, via[friend|link], status[reserved|gifted], link_id nullable, created_at)` — nunca se expone `claimer_id` al dueño.
+- `ShareLink(id, user_id, occasion, token, expires_at, show_notes, status[active|expired|annulled|completed], created_at)` + `ShareLinkSection(link_id, section_id)`
+- `Notification(id, user_id, type, payload, read_at, created_at)`
+Regla de vista: para el dueño, un `ItemClaim` `via=link` no se refleja hasta que el link pase a expired/annulled/completed; ahí se "liquida" a gifted.
+
+## Pendiente / ideas
+- Pill "en stock / sin stock" por producto (JSON-LD y API de Mercado Libre; estados En stock / Sin stock / No verificado + hora de revisión).
+- Lectura de datos desde el link (JSON-LD/OpenGraph) y caché.
+- Cron/cola que venza links y liquide ítems.
+- Monetización y riesgos: ver estudio de mercado.
+
+## Orden de implementación sugerido
+1. Proyecto base (Vite + React + TS, router, tokens CSS), auth y modelo de datos.
+2. Mi lista: CRUD de ítems y secciones (agregar/editar/eliminar) con scraping básico de metadatos.
+3. Amistades y búsqueda; vista de lista de amigo con reservar/regalar y avisos.
+4. Links temporales (calendario, liquidación al vencer/anular/completar, vista pública).
+5. Perfil, datos para regalar y export `.ics`.
+6. Stock por link (opcional).

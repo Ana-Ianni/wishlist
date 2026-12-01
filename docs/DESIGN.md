@@ -1,0 +1,22 @@
+# Diseño
+
+## Tokens (extraídos del prototipo)
+| Token | Valor | Uso |
+|---|---|---|
+| bg | #F6F5F2 | fondo de pantalla |
+| surface | #FFFFFF | cards, inputs |
+| ink | #1F1F1D | texto principal |
+| muted | #5E5C57 | texto secundario |
+| line | #D8D6D0 | bordes de card |
+| edge | #8A8780 | bordes de inputs y botones secundarios |
+| accent | #1F6F8B | botón primario, pestaña activa |
+| accent-bg | #DDEBF0 | pills "Regalado", "Tomado por vos", banners |
+| accent-ink | #14485C | texto sobre accent-bg |
+| gray | #E7E5DF | pill "Tomado", placeholders de imagen |
+| danger | #9B2C2C | eliminar, errores |
+
+Tipografía: Inter 400/500/600/700. Pantalla móvil de referencia 390×844. Radios: cards 12, inputs 10, botones 12, pills 999.
+Objetivos táctiles mínimo 44px. Íconos: trazo 1.8, 24×24 (estilo outline). Todo control es `<button>`/`<input>`/`<label>` real; los íconos solos llevan `aria-label`.
+
+## Componentes
+Card de producto (miniatura 64px, nombre, tienda · precio, pill de nota, pill de estado, acción) · Pills de sección (+ Sección) · Dropdown de sección con "+ Nueva sección" · Campo (label + input + helper) · Pill de estado: Tomado (gris), Tomado por vos / Regalado (accent) · Bottom sheet de confirmación · Toast · Tab bar de 4 pestañas (Mi lista, Amigos, Avisos, Perfil) · Calendario de fecha (lunes primero, hasta 90 días) · Diálogo inline de confirmación.

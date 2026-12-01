@@ -1,0 +1,76 @@
+/* Generado por scripts/build-tokens.mjs desde design/tokens.json. No editar a mano. */
+
+:root {
+  color-scheme: dark;
+  --bg: #0e0f11;
+  --surface: #17191c;
+  --raised: #202327;
+  --gray: #2a2e33;
+  --line: #2c3036;
+  --edge: #6b737d;
+  --ink: #f2f4f5;
+  --muted: #a1a8b0;
+  --placeholder: #828a94;
+  --accent: #c6f36b;
+  --on-accent: #1a2400;
+  --accent-text: #c6f36b;
+  --accent-bg: #263214;
+  --accent-ink: #d7f79a;
+  --gift: #b7a6ff;
+  --on-gift: #241f3d;
+  --gift-bg: #241f3d;
+  --gift-ink: #cfc4ff;
+  --danger: #ff8a80;
+  --on-danger: #3a0703;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --focus: var(--accent-text);
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --radius-sm: 8px;
+  --radius-input: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+  --size-touch: 44px;
+  --size-control: 48px;
+  --size-pill: 40px;
+  --size-fab: 52px;
+  --size-appbar: 64px;
+  --size-tabbar: 64px;
+  --size-thumb: 64px;
+  --size-icon: 24px;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f6f2;
+  --surface: #ffffff;
+  --raised: #eef0ea;
+  --gray: #e6e8e2;
+  --line: #dde0d8;
+  --edge: #858b84;
+  --ink: #15171a;
+  --muted: #5f656c;
+  --placeholder: #6c727a;
+  --accent: #c6f36b;
+  --on-accent: #1a2400;
+  --accent-text: #4d7a00;
+  --accent-bg: #eef9d6;
+  --accent-ink: #3d5a00;
+  --gift: #6b4fe0;
+  --on-gift: #ffffff;
+  --gift-bg: #ece7ff;
+  --gift-ink: #4a33b5;
+  --danger: #9b2c2c;
+  --on-danger: #ffffff;
+  --scrim: rgba(21, 23, 26, 0.55);
+  --focus: var(--accent-text);
+}
+
