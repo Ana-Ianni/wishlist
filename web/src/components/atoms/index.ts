@@ -3,3 +3,8 @@ export { Button } from './Button/Button';
 export { IconButton } from './IconButton/IconButton';
 export { Input } from './Input/Input';
 export { Badge } from './Badge/Badge';
+export { Fab } from './Fab/Fab';
+export { Pill } from './Pill/Pill';
+export { Sticker } from './Sticker/Sticker';
+export { Thumb } from './Thumb/Thumb';
+export { NoteChip } from './NoteChip/NoteChip';

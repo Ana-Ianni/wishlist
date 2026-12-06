@@ -7,6 +7,8 @@ interface Props {
   footer?: ReactNode;
   tabs?: boolean;
   unread?: number;
+  // Acción flotante (FAB), sobre el contenido.
+  overlay?: ReactNode;
 }
 
 // AppBar + cuerpo con scroll + footer fijo opcional + TabBar (solo pantallas de pestaña).
@@ -21,6 +23,7 @@ export function ScreenTemplate({ appBar, children, footer, tabs = true, unread, 
       <main id="contenido" className="ws-screen__body">
         {children}
       </main>
+      {overlay && <div className="ws-overlay">{overlay}</div>}
       {footer && <div className="ws-footer">{footer}</div>}
       {tabs && <TabBar unread={unread} />}
     </div>

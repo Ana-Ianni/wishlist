@@ -1,0 +1,280 @@
+import http from 'node:http';
+import https from 'node:https';
+import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
+import { BlockList, isIP } from 'node:net';
+
+// Lee nombre, tienda, precio e imagen de la página de un producto (JSON-LD y OpenGraph).
+// La URL la escribe cualquier usuario, así que el pedido se blinda contra SSRF:
+// solo http/https en puertos 80/443, cada IP resuelta se valida antes de conectar
+// (también en cada redirección), con tiempo y tamaño máximos.
+
+export interface ProductMetadata {
+  title?: string;
+  store: string;
+  price?: number;
+  currency?: string;
+  imageUrl?: string;
+}
+
+const TIMEOUT_MS = 6000;
+const MAX_BYTES = 1_500_000;
+const MAX_REDIRECTS = 3;
+
+const blocked = new BlockList();
+for (const [net, prefix] of [
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['224.0.0.0', 3],
+] as const) {
+  blocked.addSubnet(net, prefix, 'ipv4');
+}
+for (const [net, prefix] of [
+  ['::', 128],
+  ['::1', 128],
+  ['64:ff9b::', 96],
+  ['fc00::', 7],
+  ['fe80::', 10],
+  ['ff00::', 8],
+] as const) {
+  blocked.addSubnet(net, prefix, 'ipv6');
+}
+
+export function isPublicAddress(address: string): boolean {
+  // IPv4 escrita como IPv6 (::ffff:127.0.0.1): se valida la IPv4 de adentro.
+  // No va como subred en la BlockList porque Node la compara también contra toda IPv4.
+  const mapped = address.match(/^::ffff:(d+.d+.d+.d+)$/i);
+  if (mapped) return isPublicAddress(mapped[1]!);
+  if (/^::ffff:/i.test(address)) return false;
+  const family = isIP(address);
+  if (family === 0) return false;
+  return !blocked.check(address, family === 4 ? 'ipv4' : 'ipv6');
+}
+
+export function storeFromUrl(url: URL): string {
+  return url.hostname.replace(/^www\./, '');
+}
+
+export function parseProductUrl(raw: string): URL | null {
+  try {
+    const url = new URL(raw.trim());
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (url.username || url.password) return null;
+    if (url.port && url.port !== '80' && url.port !== '443') return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+// lookup que se niega a devolver direcciones privadas: valida justo antes de conectar.
+function safeLookup(
+  hostname: string,
+  options: object,
+  callback: (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void,
+) {
+  dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
+    if (err) return callback(err, []);
+    const list = addresses as LookupAddress[];
+    if (list.length === 0 || !list.every((a) => isPublicAddress(a.address))) {
+      return callback(Object.assign(new Error('Dirección no permitida'), { code: 'EBLOCKED' }), []);
+    }
+    if ((options as { all?: boolean }).all) return callback(null, list);
+    return callback(null, list[0]!.address, list[0]!.family);
+  });
+}
+
+function get(url: URL, redirects = 0): Promise<{ url: URL; html: string }> {
+  return new Promise((resolve, reject) => {
+    if (isIP(url.hostname.replace(/^\[|\]$/g, '')) && !isPublicAddress(url.hostname.replace(/^\[|\]$/g, ''))) {
+      return reject(new Error('Dirección no permitida'));
+    }
+    const client = url.protocol === 'https:' ? https : http;
+    const req = client.get(
+      url,
+      {
+        lookup: safeLookup as never,
+        timeout: TIMEOUT_MS,
+        headers: {
+          'user-agent': 'Mozilla/5.0 (compatible; WishlistBot/1.0)',
+          accept: 'text/html,application/xhtml+xml',
+          'accept-language': 'es-AR,es;q=0.9',
+          'accept-encoding': 'identity',
+        },
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        if (status >= 300 && status < 400 && res.headers.location) {
+          res.resume();
+          if (redirects >= MAX_REDIRECTS) return reject(new Error('Demasiadas redirecciones'));
+          const next = parseProductUrl(new URL(res.headers.location, url).toString());
+          if (!next) return reject(new Error('Redirección no permitida'));
+          return resolve(get(next, redirects + 1));
+        }
+        if (status < 200 || status >= 300) {
+          res.resume();
+          return reject(new Error(`HTTP ${status}`));
+        }
+        const chunks: Buffer[] = [];
+        let size = 0;
+        res.on('data', (chunk: Buffer) => {
+          size += chunk.length;
+          if (size > MAX_BYTES) {
+            // Alcanza con el principio de la página: ahí están los metadatos.
+            res.destroy();
+            resolve({ url, html: Buffer.concat(chunks).toString('utf8') });
+            return;
+          }
+          chunks.push(chunk);
+        });
+        res.on('end', () => resolve({ url, html: Buffer.concat(chunks).toString('utf8') }));
+        res.on('error', reject);
+      },
+    );
+    req.on('timeout', () => req.destroy(new Error('Tiempo agotado')));
+    req.on('error', reject);
+  });
+}
+
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+}
+
+function clean(text: unknown, max: number): string | undefined {
+  if (typeof text !== 'string') return undefined;
+  const value = decodeEntities(text).replace(/\s+/g, ' ').trim();
+  return value ? value.slice(0, max) : undefined;
+}
+
+function toPrice(value: unknown): number | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : undefined;
+  if (typeof value !== 'string') return undefined;
+  // "24900", "24900.00", "24.900,50" o "24,900.50".
+  let text = value.replace(/[^\d.,]/g, '');
+  if (!text) return undefined;
+  const lastDot = text.lastIndexOf('.');
+  const lastComma = text.lastIndexOf(',');
+  if (lastComma > lastDot) text = text.replace(/\./g, '').replace(',', '.');
+  else if (lastDot > -1 && lastComma > -1) text = text.replace(/,/g, '');
+  // Solo puntos y tres dígitos al final: separador de miles ("24.900" son 24900 pesos).
+  else if (lastDot > -1 && text.length - lastDot - 1 === 3) text = text.replace(/\./g, '');
+  const price = Number(text);
+  return Number.isFinite(price) && price >= 0 && price < 1e10 ? price : undefined;
+}
+
+function metaTags(html: string): Map<string, string> {
+  const tags = new Map<string, string>();
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const attrs = new Map<string, string>();
+    for (const [, name, , dq, sq] of tag.matchAll(/([a-zA-Z:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
+      attrs.set(name!.toLowerCase(), dq ?? sq ?? '');
+    }
+    const key = (attrs.get('property') ?? attrs.get('name') ?? attrs.get('itemprop'))?.toLowerCase();
+    const content = attrs.get('content');
+    if (key && content !== undefined && !tags.has(key)) tags.set(key, content);
+  }
+  return tags;
+}
+
+type Json = Record<string, unknown>;
+
+function findProduct(node: unknown): Json | undefined {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findProduct(child);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  if (!node || typeof node !== 'object') return undefined;
+  const obj = node as Json;
+  const type = obj['@type'];
+  if (type === 'Product' || (Array.isArray(type) && type.includes('Product'))) return obj;
+  return findProduct(obj['@graph']);
+}
+
+function jsonLdProduct(html: string): Json | undefined {
+  for (const [, body] of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const found = findProduct(JSON.parse(body!.trim()));
+      if (found) return found;
+    } catch {
+      // JSON-LD roto: se sigue con OpenGraph.
+    }
+  }
+  return undefined;
+}
+
+function firstImage(value: unknown): string | undefined {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return firstImage(value[0]);
+  if (value && typeof value === 'object') return firstImage((value as Json).url);
+  return undefined;
+}
+
+function absoluteHttpUrl(value: string | undefined, base: URL): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(decodeEntities(value), base);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString().slice(0, 2000) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function parseMetadata(html: string, url: URL): ProductMetadata {
+  const meta = metaTags(html);
+  const product = jsonLdProduct(html);
+  const offersRaw = product?.offers;
+  const offers = (Array.isArray(offersRaw) ? offersRaw[0] : offersRaw) as Json | undefined;
+
+  const title =
+    clean(product?.name, 200) ??
+    clean(meta.get('og:title'), 200) ??
+    clean(meta.get('twitter:title'), 200) ??
+    clean(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1], 200);
+  const price =
+    toPrice(offers?.price) ??
+    toPrice(offers?.lowPrice) ??
+    toPrice(meta.get('product:price:amount')) ??
+    toPrice(meta.get('og:price:amount')) ??
+    toPrice(meta.get('price'));
+  const currency =
+    clean(offers?.priceCurrency, 3) ??
+    clean(meta.get('product:price:currency'), 3) ??
+    clean(meta.get('og:price:currency'), 3) ??
+    clean(meta.get('pricecurrency'), 3);
+  const imageUrl = absoluteHttpUrl(firstImage(product?.image) ?? meta.get('og:image') ?? meta.get('twitter:image'), url);
+
+  return {
+    title,
+    store: storeFromUrl(url),
+    price,
+    currency: currency && /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : undefined,
+    imageUrl,
+  };
+}
+
+// Nunca falla: si la tienda no responde o bloquea, devuelve al menos la tienda y se carga a mano.
+export async function fetchMetadata(url: URL): Promise<ProductMetadata> {
+  try {
+    const page = await get(url);
+    return parseMetadata(page.html, page.url);
+  } catch {
+    return { store: storeFromUrl(url) };
+  }
+}

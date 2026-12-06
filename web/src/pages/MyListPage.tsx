@@ -1,0 +1,125 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button, Fab, IconButton } from '../components/atoms';
+import { SectionHeader } from '../components/molecules';
+import { AppBar, ProductCard, SectionPills } from '../components/organisms';
+import { ScreenTemplate } from '../components/templates';
+import { api, ApiError } from '../lib/api';
+import type { Item, Section } from '../lib/list';
+
+interface ListData {
+  sections: Section[];
+  items: Item[];
+}
+
+// Cada cuenta tiene una sola lista: se arma agregando productos y, si querés, ordenándolos en secciones.
+export function MyListPage() {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('seccion');
+  const [data, setData] = useState<ListData>();
+  const [error, setError] = useState<string>();
+
+  async function load() {
+    setError(undefined);
+    try {
+      setData(await api<ListData>('/list'));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No pudimos cargar tu lista.');
+    }
+  }
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const groups = useMemo(() => {
+    if (!data) return [];
+    const bySection = data.sections
+      .filter((s) => selected === null || s.id === selected)
+      .map((s) => ({ id: s.id, title: s.name, items: data.items.filter((i) => i.sectionId === s.id) }));
+    const loose = data.items.filter((i) => i.sectionId === null);
+    if (selected === null && loose.length > 0) bySection.push({ id: 'sin-seccion', title: 'Sin sección', items: loose });
+    // En "Todo" se ocultan las secciones vacías; elegida a mano, se muestra aunque esté vacía.
+    return selected === null ? bySection.filter((g) => g.items.length > 0) : bySection;
+  }, [data, selected]);
+
+  const select = (id: string | null) => setParams(id ? { seccion: id } : {}, { replace: true });
+  const add = () => navigate(selected ? `/agregar?seccion=${selected}` : '/agregar');
+
+  async function createSection(name: string) {
+    try {
+      const res = await api<{ section: Section }>('/list/sections', { method: 'POST', body: { name } });
+      setData((d) =>
+        d && !d.sections.some((s) => s.id === res.section.id) ? { ...d, sections: [...d.sections, res.section] } : d,
+      );
+      select(res.section.id);
+    } catch (err) {
+      return err instanceof ApiError ? err.message : 'No pudimos crear la sección.';
+    }
+  }
+
+  const empty = data && data.items.length === 0;
+
+  return (
+    <ScreenTemplate
+      appBar={
+        <AppBar
+          root
+          title="Mi"
+          accent="lista"
+          end={<IconButton icon="share" label="Compartir con un link (llega en la etapa 4)" disabled />}
+        />
+      }
+      overlay={data && !empty ? <Fab onClick={add}>Agregar</Fab> : undefined}
+    >
+      {error && (
+        <div className="ws-screen__pad">
+          <div className="ws-alert" role="alert">
+            {error}
+          </div>
+          <Button onClick={load}>Probar de nuevo</Button>
+        </div>
+      )}
+
+      {!data && !error && (
+        <p className="ws-empty" role="status">
+          Cargando tu lista…
+        </p>
+      )}
+
+      {data && (
+        <>
+          <SectionPills sections={data.sections} selected={selected} onSelect={select} onCreate={createSection} />
+
+          {empty ? (
+            <div className="ws-empty">
+              <strong>Tu lista está vacía</strong>
+              <span>Pegá el link de algo que te guste, de cualquier tienda, y tus amigos lo van a ver acá.</span>
+              <div>
+                <Button variant="primary" icon="plus" onClick={add}>
+                  Agregar mi primer producto
+                </Button>
+              </div>
+            </div>
+          ) : groups.length === 0 || groups.every((g) => g.items.length === 0) ? (
+            <div className="ws-empty">
+              <span>Esta sección todavía está vacía. Tocá “Agregar” para sumar un producto.</span>
+            </div>
+          ) : (
+            groups.map((group) => (
+              <section key={group.id} className="ws-screen__pad ws-group" aria-labelledby={`grupo-${group.id}`}>
+                <SectionHeader id={`grupo-${group.id}`} title={group.title} count={group.items.length} />
+                <div className="ws-items">
+                  {group.items.map((item) => (
+                    <ProductCard key={item.id} item={item} onOpen={() => navigate(`/producto/${item.id}`)} />
+                  ))}
+                </div>
+              </section>
+            ))
+          )}
+        </>
+      )}
+    </ScreenTemplate>
+  );
+}

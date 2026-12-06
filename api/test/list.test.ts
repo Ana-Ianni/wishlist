@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import type { ItemClaim, ShareLink } from '@prisma/client';
+import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl } from '../src/list/metadata.js';
+import { ownerView } from '../src/list/routes.js';
+
+describe('parseProductUrl', () => {
+  it('acepta http y https en puertos normales', () => {
+    expect(parseProductUrl('https://www.tienda.com.ar/remera?id=1')?.hostname).toBe('www.tienda.com.ar');
+  });
+  it('rechaza otros protocolos, puertos y credenciales en el link', () => {
+    expect(parseProductUrl('file:///etc/passwd')).toBeNull();
+    expect(parseProductUrl('javascript:alert(1)')).toBeNull();
+    expect(parseProductUrl('http://tienda.com:5432/')).toBeNull();
+    expect(parseProductUrl('https://user:pass@tienda.com/')).toBeNull();
+    expect(parseProductUrl('no es un link')).toBeNull();
+  });
+});
+
+describe('isPublicAddress', () => {
+  it('bloquea redes internas, loopback y metadata de la nube', () => {
+    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '0.0.0.0', '::1', 'fd00::1', '::ffff:127.0.0.1']) {
+      expect(isPublicAddress(ip), ip).toBe(false);
+    }
+  });
+  it('deja pasar direcciones públicas', () => {
+    expect(isPublicAddress('8.8.8.8')).toBe(true);
+    expect(isPublicAddress('2606:4700::1111')).toBe(true);
+  });
+  it('fetchMetadata no conecta a la red interna y devuelve solo la tienda', async () => {
+    expect(await fetchMetadata(new URL('http://127.0.0.1/admin'))).toEqual({ store: '127.0.0.1' });
+    expect(await fetchMetadata(new URL('http://localhost/admin'))).toEqual({ store: 'localhost' });
+  });
+});
+
+describe('parseMetadata', () => {
+  const url = new URL('https://www.tienda-ejemplo.com.ar/p/remera');
+
+  it('prefiere el JSON-LD de Product', () => {
+    const html = `<html><head>
+      <meta property="og:title" content="Otro título">
+      <script type="application/ld+json">{"@graph":[{"@type":"WebPage"},{"@type":"Product","name":"Remera b&aacute;sica","image":["/img/remera.jpg"],"offers":{"@type":"Offer","price":"24900.00","priceCurrency":"ARS"}}]}</script>
+    </head></html>`;
+    expect(parseMetadata(html, url)).toEqual({
+      title: 'Remera b&aacute;sica',
+      store: 'tienda-ejemplo.com.ar',
+      price: 24900,
+      currency: 'ARS',
+      imageUrl: 'https://www.tienda-ejemplo.com.ar/img/remera.jpg',
+    });
+  });
+
+  it('usa OpenGraph cuando no hay JSON-LD, con atributos en cualquier orden', () => {
+    const html = `<meta content="Taza de cer&#225;mica" property="og:title">
+      <meta property="product:price:amount" content="9.500"><meta property='og:image' content='https://cdn.x.com/t.jpg'>`;
+    expect(parseMetadata(html, url)).toMatchObject({ title: 'Taza de cerámica', price: 9500, imageUrl: 'https://cdn.x.com/t.jpg' });
+  });
+
+  it('cae en <title> y no inventa precio', () => {
+    expect(parseMetadata('<title> Lámpara  de escritorio </title>', url)).toEqual({
+      title: 'Lámpara de escritorio',
+      store: 'tienda-ejemplo.com.ar',
+      price: undefined,
+      currency: undefined,
+      imageUrl: undefined,
+    });
+  });
+
+  it('ignora imágenes con protocolos raros', () => {
+    expect(parseMetadata('<meta property="og:image" content="javascript:alert(1)">', url).imageUrl).toBeUndefined();
+  });
+});
+
+describe('ownerView (Tomado es anónimo y lo del link activo no se ve)', () => {
+  const claim = (via: 'friend' | 'link', status: 'reserved' | 'gifted', link?: Partial<ShareLink>) =>
+    ({ via, status, link: link ? (link as ShareLink) : null }) as ItemClaim & { link: ShareLink | null };
+
+  it('sin reserva: libre', () => {
+    expect(ownerView(null)).toEqual({ taken: false, gifted: false });
+  });
+  it('un amigo lo reservó: tomado, todavía no regalado', () => {
+    expect(ownerView(claim('friend', 'reserved'))).toEqual({ taken: true, gifted: false });
+  });
+  it('un amigo confirmó la compra: regalado', () => {
+    expect(ownerView(claim('friend', 'gifted'))).toEqual({ taken: true, gifted: true });
+  });
+  it('tomado desde un link activo: el dueño no ve nada', () => {
+    expect(ownerView(claim('link', 'reserved', { status: 'active' }))).toEqual({ taken: false, gifted: false });
+  });
+  it('el link venció: pasa a regalado', () => {
+    expect(ownerView(claim('link', 'reserved', { status: 'expired' }))).toEqual({ taken: true, gifted: true });
+  });
+});

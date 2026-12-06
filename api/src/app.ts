@@ -7,6 +7,7 @@ import type { PrismaClient, User } from '@prisma/client';
 import type { Env } from './env.js';
 import { SESSION_COOKIE, findSessionUser } from './auth/session.js';
 import { authRoutes } from './auth/routes.js';
+import { listRoutes } from './list/routes.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -52,6 +53,7 @@ export async function buildApp({ env, db }: { env: Env; db: PrismaClient }) {
 
   app.get('/api/health', async () => ({ ok: true }));
   await app.register(authRoutes, { prefix: '/api/auth' });
+  await app.register(listRoutes, { prefix: '/api/list' });
 
   // En producción la API sirve también la web compilada: un solo origen para la cookie y el callback de Google.
   if (env.NODE_ENV === 'production') {

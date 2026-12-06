@@ -286,3 +286,136 @@ a.ws-skip {
     line-height: 44px;
   }
 }
+
+/* ── Mi lista ─────────────────────────────────────────── */
+.ws-pills {
+  display: flex;
+  gap: var(--space-8);
+  overflow-x: auto;
+  padding: var(--space-4) 2px;
+  scrollbar-width: none;
+}
+
+.ws-group {
+  gap: var(--space-8);
+}
+
+.ws-grouptitle {
+  margin: 0;
+}
+
+.ws-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Toda la card es un botón que abre Editar. */
+.ws-card--button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  align-items: center;
+}
+
+.ws-card--button > .ws-icon {
+  color: var(--muted);
+}
+
+.ws-card--button:hover {
+  border-color: var(--edge);
+}
+
+.ws-card--gifted.ws-card--button:hover {
+  border-color: var(--gift);
+}
+
+.ws-card--preview {
+  align-items: center;
+}
+
+/* Espacio para que el FAB no tape la última card. */
+.ws-screen--tabs .ws-screen__body {
+  padding-bottom: calc(var(--size-fab) + var(--space-32));
+}
+
+.ws-overlay {
+  position: absolute;
+  right: var(--space-16);
+  bottom: calc(var(--size-tabbar) + var(--space-16));
+  z-index: 2;
+}
+
+/* Formulario de producto */
+.ws-itemform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-bottom: var(--space-24);
+}
+
+.ws-itemform > .ws-btn--link {
+  align-self: flex-start;
+  padding: 0;
+}
+
+.ws-status-line:empty {
+  display: none;
+}
+
+.ws-status-line {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.ws-formfooter {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-12) 0 var(--space-16);
+  background: var(--bg);
+}
+
+.ws-selectwrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ws-nativeselect {
+  appearance: none;
+  padding-right: var(--space-40, 40px);
+  cursor: pointer;
+}
+
+.ws-selectwrap > .ws-icon {
+  position: absolute;
+  right: var(--space-12);
+  pointer-events: none;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .ws-overlay {
+    right: var(--space-32);
+    bottom: var(--space-32);
+  }
+
+  .ws-screen--tabs .ws-screen__body {
+    padding-bottom: calc(var(--size-fab) + var(--space-48, 48px));
+  }
+
+  .ws-screen:not(.ws-screen--tabs) .ws-appbar,
+  .ws-screen:not(.ws-screen--tabs) .ws-screen__body {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
+
+.ws-iconbtn:disabled {
+  color: var(--placeholder);
+  cursor: not-allowed;
+}

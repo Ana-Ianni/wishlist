@@ -1,23 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { Button, IconButton } from '../components/atoms';
+import { Button } from '../components/atoms';
 import { AppBar } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { useAuth } from '../auth/AuthContext';
 
 // Pantallas de pestaña. Su contenido llega en las etapas 2 a 5 (docs/SPEC.md § Orden de implementación).
-
-export function MyListPage() {
-  return (
-    <ScreenTemplate
-      appBar={<AppBar root title="Mi" accent="lista" end={<IconButton icon="share" label="Compartir con un link" />} />}
-    >
-      <div className="ws-empty">
-        <strong>Tu lista está vacía</strong>
-        <span>Pegá el link de algo que te guste, de cualquier tienda, y tus amigos lo van a ver acá.</span>
-      </div>
-    </ScreenTemplate>
-  );
-}
 
 export function FriendsPage() {
   return (
