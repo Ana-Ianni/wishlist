@@ -95,7 +95,9 @@ a.ws-skip {
   position: absolute;
   right: 2px;
   top: 50%;
-  transform: translateY(-50%);
+  /* Centrado con margin y no con transform: el :active de los botones pisa el transform,
+     el botón saltaba fuera del cursor al presionarlo y el clic nunca se completaba. */
+  margin-top: calc(var(--size-touch) / -2);
 }
 
 .ws-alert {
@@ -122,4 +124,47 @@ a.ws-skip {
 .ws-skip:focus {
   top: var(--space-8);
   z-index: 10;
+}
+
+/* Requisitos de la contraseña nueva */
+.ws-rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-rules__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.ws-rules__item--met {
+  color: var(--ink);
+}
+
+.ws-rules__item--met .ws-icon {
+  color: var(--accent-text);
+}
+
+.ws-rules__dot {
+  width: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.ws-rules__dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
 }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../atoms';
-import { Field, GoogleButton } from '../../molecules';
+import { Field, GoogleButton, PasswordChecklist } from '../../molecules';
+import { passwordIsStrong } from '../../../lib/password';
 
 export type AuthMode = 'login' | 'register';
 export type AuthValues = Record<string, string>;
@@ -21,6 +22,7 @@ export function AuthPanel({ googleHref, initialError, onSubmit }: Props) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [failure, setFailure] = useState<AuthFailure | undefined>(initialError ? { message: initialError } : undefined);
   const [busy, setBusy] = useState(false);
+  const [password, setPassword] = useState('');
   const isRegister = mode === 'register';
   const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
 
@@ -29,6 +31,10 @@ export function AuthPanel({ googleHref, initialError, onSubmit }: Props) {
     const values = Object.fromEntries(
       [...new FormData(event.currentTarget).entries()].map(([k, v]) => [k, String(v)]),
     );
+    if (isRegister && !passwordIsStrong(values.password ?? '')) {
+      setFailure({ field: 'password', message: 'A la contraseña todavía le falta algo de la lista.' });
+      return;
+    }
     setBusy(true);
     setFailure(undefined);
     const result = await onSubmit(mode, values);
@@ -58,8 +64,10 @@ export function AuthPanel({ googleHref, initialError, onSubmit }: Props) {
           type="password"
           autoComplete={isRegister ? 'new-password' : 'current-password'}
           required
-          helper={isRegister ? 'Al menos 8 caracteres.' : undefined}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
           error={errorFor('password')}
+          below={isRegister ? (id) => <PasswordChecklist id={id} value={password} /> : undefined}
         />
         {isRegister && (
           <>

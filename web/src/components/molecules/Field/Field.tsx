@@ -1,26 +1,31 @@
-import { useId, useState, type InputHTMLAttributes } from 'react';
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { IconButton, Input } from '../../atoms';
 
-interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
+interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'children'> {
   label: string;
   helper?: string;
   error?: string;
+  // Contenido extra debajo del campo (por ejemplo, los requisitos de la contraseña).
+  // Recibe un id para que el input lo anuncie con aria-describedby.
+  below?: (id: string) => ReactNode;
 }
 
 // Label visible + input + helper o error, conectados para lectores de pantalla.
-export function Field({ label, helper, error, type, ...rest }: Props) {
+export function Field({ label, helper, error, type, below, ...rest }: Props) {
   const id = useId();
   const hintId = `${id}-hint`;
+  const belowId = `${id}-below`;
   const [reveal, setReveal] = useState(false);
   const isPassword = type === 'password';
   const hint = error ?? helper;
+  const describedBy = [hint && hintId, below && belowId].filter(Boolean).join(' ') || undefined;
 
   const input = (
     <Input
       id={id}
       type={isPassword && reveal ? 'text' : type}
       aria-invalid={error ? true : undefined}
-      aria-describedby={hint ? hintId : undefined}
+      aria-describedby={describedBy}
       {...rest}
     />
   );
@@ -32,7 +37,7 @@ export function Field({ label, helper, error, type, ...rest }: Props) {
         <div className="ws-password">
           {input}
           <IconButton
-            icon="eye"
+            icon={reveal ? 'eyeOff' : 'eye'}
             label={reveal ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             aria-pressed={reveal}
             onClick={() => setReveal((v) => !v)}
@@ -46,6 +51,7 @@ export function Field({ label, helper, error, type, ...rest }: Props) {
           {hint}
         </span>
       )}
+      {below?.(belowId)}
     </div>
   );
 }

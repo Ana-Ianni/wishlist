@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client';
 import { buildApp } from '../src/app.js';
 import { loadEnv } from '../src/env.js';
 import { hashPassword, verifyPassword } from '../src/auth/password.js';
-import { handleSchema, safeNext } from '../src/auth/validation.js';
+import { handleSchema, passwordSchema, safeNext } from '../src/auth/validation.js';
 import { authorizeUrl, pkceChallenge } from '../src/auth/google.js';
 
 const env = loadEnv({
@@ -101,5 +101,14 @@ describe('rutas', () => {
     const app = await buildApp({ env, db: noDb });
     const res = await app.inject({ method: 'GET', url: '/api/auth/google/start' });
     expect(res.statusCode).toBe(503);
+  });
+});
+
+describe('passwordSchema', () => {
+  it('pide 8 caracteres, un número y un símbolo', () => {
+    expect(passwordSchema.safeParse('regalo!1').success).toBe(true);
+    expect(passwordSchema.safeParse('regalo1').success).toBe(false);
+    expect(passwordSchema.safeParse('regalosorpresa!').success).toBe(false);
+    expect(passwordSchema.safeParse('regalosorpresa1').success).toBe(false);
   });
 });

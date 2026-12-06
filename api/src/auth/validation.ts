@@ -15,10 +15,14 @@ export const handleSchema = z
 
 export const emailSchema = z.string().trim().toLowerCase().email('Revisá el email: le falta algo.');
 
+// Misma regla que muestra el registro (web/src/lib/password.ts). Solo se exige al crear la contraseña:
+// el login acepta cualquier contraseña guardada antes de esta regla.
 export const passwordSchema = z
   .string()
   .min(8, 'La contraseña tiene que tener al menos 8 caracteres.')
-  .max(200, 'La contraseña es demasiado larga.');
+  .max(200, 'La contraseña es demasiado larga.')
+  .regex(/\d/, 'La contraseña tiene que tener al menos un número.')
+  .regex(/[^\p{L}\p{N}\s]/u, 'La contraseña tiene que tener al menos un símbolo, como ! # $ o *.');
 
 export const displayNameSchema = z.string().trim().max(60, 'El nombre puede tener hasta 60 caracteres.').optional();
 
