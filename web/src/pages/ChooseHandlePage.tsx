@@ -32,7 +32,7 @@ export function ChooseHandlePage() {
   }
 
   return (
-    <div className="ws-screen ws-screen--full">
+    <div className="ws-screen ws-screen--full ws-screen--auth">
       <main className="ws-auth">
         <h1>Elegí tu usuario</h1>
         <p>Así te encuentran tus amigos. Es lo único que ven hasta que aceptás su solicitud.</p>

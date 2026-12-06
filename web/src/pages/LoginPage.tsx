@@ -25,7 +25,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="ws-screen ws-screen--full">
+    <div className="ws-screen ws-screen--full ws-screen--auth">
       <main>
         <AuthPanel
           googleHref={`/api/auth/google/start?next=${encodeURIComponent(next)}`}
