@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemClaim, ShareLink } from '@prisma/client';
-import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl } from '../src/list/metadata.js';
+import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl, titleFromSlug } from '../src/list/metadata.js';
 import { ownerView } from '../src/list/routes.js';
 
 describe('parseProductUrl', () => {
@@ -88,5 +88,24 @@ describe('ownerView (Tomado es anónimo y lo del link activo no se ve)', () => {
   });
   it('el link venció: pasa a regalado', () => {
     expect(ownerView(claim('link', 'reserved', { status: 'expired' }))).toEqual({ taken: true, gifted: true });
+  });
+});
+
+describe('titleFromSlug', () => {
+  it('arma un nombre legible desde el link, sin códigos de producto', () => {
+    expect(
+      titleFromSlug(new URL('https://www.mercadolibre.com.ar/audifonos-bluetooth-jbl-soundgear-clips-cobre-marron/p/MLA66006500')),
+    ).toBe('Audifonos bluetooth jbl soundgear clips cobre marron');
+    expect(titleFromSlug(new URL('https://tienda.com/p/remera-basica-negra.html'))).toBe('Remera basica negra');
+  });
+  it('no inventa nada si el link no tiene palabras', () => {
+    expect(titleFromSlug(new URL('https://tienda.com/p/MLA-123'))).toBeUndefined();
+    expect(titleFromSlug(new URL('https://tienda.com/'))).toBeUndefined();
+  });
+});
+
+describe('parseProductUrl y el rastreo', () => {
+  it('quita el #... del link', () => {
+    expect(parseProductUrl('https://tienda.com/p/1?color=rojo#reco_item_pos=0')?.toString()).toBe('https://tienda.com/p/1?color=rojo');
   });
 });

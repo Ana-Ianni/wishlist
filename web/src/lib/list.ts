@@ -24,6 +24,8 @@ export interface Metadata {
   price?: number;
   currency?: string;
   imageUrl?: string;
+  // Propuesto desde el link cuando la tienda no deja leer la página.
+  suggestedTitle?: string;
 }
 
 const amount = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });

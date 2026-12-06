@@ -14,6 +14,9 @@ export interface ProductMetadata {
   price?: number;
   currency?: string;
   imageUrl?: string;
+  // Nombre armado desde el link ("remera-basica-algodon" → "Remera basica algodon"), solo para
+  // proponer en la carga a mano cuando la tienda no deja leer la página. Nunca cuenta como dato encontrado.
+  suggestedTitle?: string;
 }
 
 const TIMEOUT_MS = 6000;
@@ -57,6 +60,31 @@ export function isPublicAddress(address: string): boolean {
   return !blocked.check(address, family === 4 ? 'ipv4' : 'ipv6');
 }
 
+// Páginas a las que las tiendas mandan a los bots (verificación, captcha, login).
+// No se intentan esquivar: si la tienda redirige ahí, el producto se carga a mano.
+const BOT_WALL = /account-verification|captcha|challenge|\/login|\/signin|\/security|\/blocked/i;
+
+export function titleFromSlug(url: URL): string | undefined {
+  const words = url.pathname
+    .split('/')
+    .map((part) => {
+      try {
+        return decodeURIComponent(part);
+      } catch {
+        return part;
+      }
+    })
+    .filter((part) => part.includes('-') && /[a-z]/i.test(part))
+    .sort((a, b) => b.length - a.length)[0]
+    ?.replace(/\.[a-z]{2,5}$/i, '')
+    .split(/[-_]+/)
+    // Sin códigos de producto (MLA66006500, 12345).
+    .filter((word) => word && !/\d/.test(word));
+  if (!words || words.length < 2) return undefined;
+  const text = words.join(' ').toLocaleLowerCase('es-AR').slice(0, 200);
+  return text.charAt(0).toLocaleUpperCase('es-AR') + text.slice(1);
+}
+
 export function storeFromUrl(url: URL): string {
   return url.hostname.replace(/^www\./, '');
 }
@@ -67,6 +95,8 @@ export function parseProductUrl(raw: string): URL | null {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     if (url.username || url.password) return null;
     if (url.port && url.port !== '80' && url.port !== '443') return null;
+    // El #... no llega a la tienda: suele ser rastreo de recomendaciones (#reco_item_pos=…).
+    url.hash = '';
     return url;
   } catch {
     return null;
@@ -114,6 +144,7 @@ function get(url: URL, redirects = 0): Promise<{ url: URL; html: string }> {
           res.resume();
           if (redirects >= MAX_REDIRECTS) return reject(new Error('Demasiadas redirecciones'));
           const next = parseProductUrl(new URL(res.headers.location, url).toString());
+          if (next && BOT_WALL.test(next.pathname)) return reject(new Error('La tienda pide verificación'));
           if (!next) return reject(new Error('Redirección no permitida'));
           return resolve(get(next, redirects + 1));
         }
@@ -273,8 +304,9 @@ export function parseMetadata(html: string, url: URL): ProductMetadata {
 export async function fetchMetadata(url: URL): Promise<ProductMetadata> {
   try {
     const page = await get(url);
-    return parseMetadata(page.html, page.url);
+    const metadata = parseMetadata(page.html, page.url);
+    return metadata.title ? metadata : { ...metadata, suggestedTitle: titleFromSlug(url) };
   } catch {
-    return { store: storeFromUrl(url) };
+    return { store: storeFromUrl(url), suggestedTitle: titleFromSlug(url) };
   }
 }

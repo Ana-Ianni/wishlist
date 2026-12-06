@@ -75,10 +75,14 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
       setPrice(result.price === undefined ? '' : String(result.price));
       setManual(false);
     } else {
-      setTitle('');
+      setTitle(result.suggestedTitle ?? '');
       setPrice('');
       setManual(true);
-      setNotice('No pudimos leer los datos de esa tienda. Completalos a mano.');
+      setNotice(
+        result.suggestedTitle
+          ? 'La tienda no nos dejó leer la página. Tomamos el nombre del link: revisalo y sumá el precio si querés.'
+          : 'La tienda no nos dejó leer la página. Completá los datos a mano.',
+      );
     }
   }
 
