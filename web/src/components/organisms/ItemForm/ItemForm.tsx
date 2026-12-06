@@ -25,6 +25,8 @@ interface Props {
   onCreateSection: (name: string) => Promise<Section | AuthFailure>;
   onSubmit: (values: ItemValues) => Promise<AuthFailure | void>;
   onDelete?: () => Promise<AuthFailure | void>;
+  // Editar: volver a leer precio, tienda e imagen desde el link guardado.
+  onRefresh?: () => Promise<Item | AuthFailure>;
 }
 
 const NEW_SECTION = '__nueva';
@@ -36,7 +38,7 @@ function isFailure(value: unknown): value is AuthFailure {
 
 // Agregar: pegar link → se traen los datos → sección → nota. Si la tienda no deja leer, se cargan a mano.
 // Editar: link, nombre, sección, nota y Eliminar con confirmación en el lugar.
-export function ItemForm({ mode, sections: initialSections, item, defaultSectionId, onLookup, onCreateSection, onSubmit, onDelete }: Props) {
+export function ItemForm({ mode, sections: initialSections, item, defaultSectionId, onLookup, onCreateSection, onSubmit, onDelete, onRefresh }: Props) {
   const isAdd = mode === 'add';
   const [sections, setSections] = useState(initialSections);
   const [url, setUrl] = useState(item?.url ?? '');
@@ -51,7 +53,8 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
   const [note, setNote] = useState(item?.note ?? '');
   const [failure, setFailure] = useState<AuthFailure>();
   const [notice, setNotice] = useState<string>();
-  const [busy, setBusy] = useState<'lookup' | 'save' | 'section' | 'delete'>();
+  const [busy, setBusy] = useState<'lookup' | 'save' | 'section' | 'delete' | 'refresh'>();
+  const [saved, setSaved] = useState(item);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
 
@@ -173,6 +176,37 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
       <div role="status" className="ws-status-line">
         {busy === 'lookup' ? 'Buscando los datos del producto…' : ''}
       </div>
+
+      {!isAdd && saved && (
+        <div className="ws-card ws-card--preview">
+          <Thumb src={saved.imageUrl} />
+          <span className="ws-card__body">
+            <span className="ws-card__name">{saved.title}</span>
+            <span className="ws-card__meta">{itemMeta(saved.store, saved.price, saved.currency) || 'Sin precio'}</span>
+          </span>
+        </div>
+      )}
+
+      {!isAdd && onRefresh && (
+        <Button
+          variant="link"
+          disabled={busy === 'refresh'}
+          onClick={async () => {
+            setBusy('refresh');
+            setFailure(undefined);
+            setNotice(undefined);
+            const result = await onRefresh();
+            setBusy(undefined);
+            if (isFailure(result)) setFailure(result);
+            else {
+              setSaved(result);
+              setNotice('Listo: actualizamos precio e imagen desde el link.');
+            }
+          }}
+        >
+          {busy === 'refresh' ? 'Trayendo los datos…' : 'Volver a traer los datos del link'}
+        </Button>
+      )}
 
       {showPreview && (
         <div className="ws-card ws-card--preview">

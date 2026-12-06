@@ -221,6 +221,32 @@ export async function listRoutes(app: FastifyInstance) {
     return { item: publicItem(item) };
   });
 
+  // Vuelve a leer precio, tienda e imagen del link guardado. El nombre no se toca: puede ser del usuario.
+  app.post<{ Params: { id: string } }>(
+    '/items/:id/refresh',
+    { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      const current = await db.item.findFirst({ where: { id: req.params.id, userId: me(req).id } });
+      if (!current) return reply.code(404).send({ message: 'Ese producto ya no está en tu lista.' });
+      const url = parseProductUrl(current.url);
+      const metadata = url ? await fetchMetadata(url) : undefined;
+      if (!metadata?.title) {
+        return reply.code(422).send({ message: 'La tienda no nos dejó leer la página. Podés seguir editándolo a mano.' });
+      }
+      const item = await db.item.update({
+        where: { id: current.id },
+        data: {
+          store: metadata.store,
+          price: metadata.price ?? current.price,
+          currency: metadata.currency ?? current.currency,
+          imageUrl: metadata.imageUrl ?? current.imageUrl,
+        },
+        include: withClaim,
+      });
+      return { item: publicItem(item) };
+    },
+  );
+
   app.delete<{ Params: { id: string } }>('/items/:id', async (req, reply) => {
     const { count } = await db.item.deleteMany({ where: { id: req.params.id, userId: me(req).id } });
     if (count === 0) return reply.code(404).send({ message: 'Ese producto ya no está en tu lista.' });

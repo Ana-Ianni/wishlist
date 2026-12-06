@@ -92,6 +92,13 @@ export function ItemPage() {
                 return failure(err);
               }
             }}
+            onRefresh={async () => {
+              try {
+                return (await api<{ item: Item }>(`/list/items/${id}/refresh`, { method: 'POST' })).item;
+              } catch (err) {
+                return failure(err);
+              }
+            }}
             onDelete={async () => {
               try {
                 await api(`/list/items/${id}`, { method: 'DELETE' });

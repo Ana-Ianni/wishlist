@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemClaim, ShareLink } from '@prisma/client';
-import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl, titleFromSlug } from '../src/list/metadata.js';
+import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl, tidyTitle, titleFromSlug } from '../src/list/metadata.js';
 import { ownerView } from '../src/list/routes.js';
 
 describe('parseProductUrl', () => {
@@ -107,5 +107,14 @@ describe('titleFromSlug', () => {
 describe('parseProductUrl y el rastreo', () => {
   it('quita el #... del link', () => {
     expect(parseProductUrl('https://tienda.com/p/1?color=rojo#reco_item_pos=0')?.toString()).toBe('https://tienda.com/p/1?color=rojo');
+  });
+});
+
+describe('tidyTitle', () => {
+  it('pasa los títulos en mayúsculas a oración, con tildes', () => {
+    expect(tidyTitle('PANTALÓN BALOOM HIBISCO')).toBe('Pantalón baloom hibisco');
+  });
+  it('respeta los títulos que ya tienen minúsculas', () => {
+    expect(tidyTitle('Auriculares JBL Tune 520BT')).toBe('Auriculares JBL Tune 520BT');
   });
 });

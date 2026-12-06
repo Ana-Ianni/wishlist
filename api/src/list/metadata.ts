@@ -2,6 +2,8 @@ import http from 'node:http';
 import https from 'node:https';
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import { BlockList, isIP } from 'node:net';
+import zlib from 'node:zlib';
+import type { Readable } from 'node:stream';
 
 // Lee nombre, tienda, precio e imagen de la página de un producto (JSON-LD y OpenGraph).
 // La URL la escribe cualquier usuario, así que el pedido se blinda contra SSRF:
@@ -135,7 +137,8 @@ function get(url: URL, redirects = 0): Promise<{ url: URL; html: string }> {
           'user-agent': 'Mozilla/5.0 (compatible; WishlistBot/1.0)',
           accept: 'text/html,application/xhtml+xml',
           'accept-language': 'es-AR,es;q=0.9',
-          'accept-encoding': 'identity',
+          // Varias tiendas (VTEX, por ejemplo) comprimen igual aunque se pida sin comprimir.
+          'accept-encoding': 'gzip, deflate, br',
         },
       },
       (res) => {
@@ -152,20 +155,40 @@ function get(url: URL, redirects = 0): Promise<{ url: URL; html: string }> {
           res.resume();
           return reject(new Error(`HTTP ${status}`));
         }
+        const encoding = String(res.headers['content-encoding'] ?? '').trim().toLowerCase();
+        const decoder: Readable | null =
+          encoding === 'gzip' || encoding === 'x-gzip'
+            ? zlib.createGunzip()
+            : encoding === 'deflate'
+              ? zlib.createInflate()
+              : encoding === 'br'
+                ? zlib.createBrotliDecompress()
+                : null;
+        const body: Readable = decoder ? res.pipe(decoder as zlib.Gunzip) : res;
         const chunks: Buffer[] = [];
         let size = 0;
-        res.on('data', (chunk: Buffer) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          resolve({ url, html: Buffer.concat(chunks).toString('utf8') });
+        };
+        body.on('data', (chunk: Buffer) => {
+          if (done) return;
+          // El límite cuenta lo descomprimido: una página chica comprimida no puede inflarse sin fin.
           size += chunk.length;
           if (size > MAX_BYTES) {
             // Alcanza con el principio de la página: ahí están los metadatos.
+            finish();
             res.destroy();
-            resolve({ url, html: Buffer.concat(chunks).toString('utf8') });
+            decoder?.destroy();
             return;
           }
           chunks.push(chunk);
         });
-        res.on('end', () => resolve({ url, html: Buffer.concat(chunks).toString('utf8') }));
-        res.on('error', reject);
+        body.on('end', finish);
+        body.on('error', (err) => (done ? undefined : reject(err)));
+        res.on('error', (err) => (done ? undefined : reject(err)));
       },
     );
     req.on('timeout', () => req.destroy(new Error('Tiempo agotado')));
@@ -267,6 +290,13 @@ function absoluteHttpUrl(value: string | undefined, base: URL): string | undefin
   }
 }
 
+// "PANTALÓN BALOOM HIBISCO" → "Pantalón baloom hibisco". Solo si no tiene ninguna minúscula.
+export function tidyTitle(title: string | undefined): string | undefined {
+  if (!title || !/\p{Lu}/u.test(title) || /\p{Ll}/u.test(title)) return title;
+  const lower = title.toLocaleLowerCase('es-AR');
+  return lower.charAt(0).toLocaleUpperCase('es-AR') + lower.slice(1);
+}
+
 export function parseMetadata(html: string, url: URL): ProductMetadata {
   const meta = metaTags(html);
   const product = jsonLdProduct(html);
@@ -292,7 +322,7 @@ export function parseMetadata(html: string, url: URL): ProductMetadata {
   const imageUrl = absoluteHttpUrl(firstImage(product?.image) ?? meta.get('og:image') ?? meta.get('twitter:image'), url);
 
   return {
-    title,
+    title: tidyTitle(title),
     store: storeFromUrl(url),
     price,
     currency: currency && /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : undefined,
