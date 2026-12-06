@@ -20,4 +20,4 @@ const close = async () => {
 process.on('SIGINT', close);
 process.on('SIGTERM', close);
 
-await app.listen({ port: env.PORT, host: '0.0.0.0' });
+await app.listen({ port: env.API_PORT ?? env.PORT, host: '0.0.0.0' });
