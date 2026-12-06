@@ -33,6 +33,8 @@ Un solo Web Service (región Virginia, la misma que Neon):
   - `SESSION_SECRET` = otro valor al azar, distinto del de desarrollo
   - `APP_URL` = la dirección del servicio, por ejemplo `https://wishlist.onrender.com`
   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+  - `ADMIN_EMAILS` = tu email (ve "Administración" en Perfil)
+  - `ML_CLIENT_ID`, `ML_CLIENT_SECRET` (opcionales, ver Mercado Libre)
 
 Cada push a `main` se publica solo.
 
@@ -46,6 +48,23 @@ Cada push a `main` se publica solo.
 4. Poné el logo oficial en `web/public/brand/google-g.svg` (ver el README de esa carpeta).
 
 Sin credenciales, el botón de Google devuelve "no está configurado" y el ingreso con email funciona igual.
+
+## Mercado Libre
+
+Mercado Libre no deja leer sus páginas desde un servidor (redirige a una verificación de cuenta), así que
+sus links usan la API oficial. Sin configurarla, se cargan a mano como cualquier tienda que bloquea.
+
+1. Pedí acceso con el [formulario de solicitud](https://forms.gle/2Q39SStHLJNQLjuK9) (la aprobación puede tardar hasta 10 días).
+2. Cuando te aprueben, creá la app en el [DevCenter](https://developers.mercadolibre.com.ar/devcenter/) con estas URIs de redirección:
+   - `http://localhost:5173/api/ml/callback`
+   - `https://<tu-servicio>.onrender.com/api/ml/callback`
+3. Copiá el App ID y el Secret Key como `ML_CLIENT_ID` y `ML_CLIENT_SECRET`, y tu email en `ADMIN_EMAILS`,
+   en `api/.env` y en Render.
+4. Entrá a la app con ese email, andá a **Perfil → Administración → Conectar Mercado Libre** y autorizá con tu
+   cuenta. Se hace una vez por base de datos (local y Render por separado).
+
+El token dura 6 horas y se renueva solo; se guarda cifrado en la tabla `integration_tokens`. Si cambiás
+`SESSION_SECRET`, hay que volver a conectar.
 
 ## Comandos
 

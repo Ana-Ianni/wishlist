@@ -331,7 +331,18 @@ export function parseMetadata(html: string, url: URL): ProductMetadata {
 }
 
 // Nunca falla: si la tienda no responde o bloquea, devuelve al menos la tienda y se carga a mano.
-export async function fetchMetadata(url: URL): Promise<ProductMetadata> {
+// Fuentes con API propia, consultadas antes que la página (hoy, Mercado Libre).
+export interface MetadataSource {
+  handles(url: URL): boolean;
+  lookup(url: URL): Promise<ProductMetadata | null>;
+}
+
+export async function fetchMetadata(url: URL, sources: MetadataSource[] = []): Promise<ProductMetadata> {
+  for (const source of sources) {
+    if (!source.handles(url)) continue;
+    const metadata = await source.lookup(url).catch(() => null);
+    if (metadata?.title) return { ...metadata, title: tidyTitle(metadata.title) };
+  }
   try {
     const page = await get(url);
     const metadata = parseMetadata(page.html, page.url);

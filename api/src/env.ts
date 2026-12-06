@@ -10,6 +10,15 @@ const schema = z.object({
   APP_URL: z.string().url().default('http://localhost:5173'),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  // App de Mercado Libre (DevCenter): App ID y Secret Key. Opcionales: sin ellas, los links de
+  // Mercado Libre se cargan a mano como los de cualquier tienda que no deja leer su página.
+  ML_CLIENT_ID: z.string().optional(),
+  ML_CLIENT_SECRET: z.string().optional(),
+  // Emails (separados por coma) de quienes administran la app: pueden conectar integraciones.
+  ADMIN_EMAILS: z
+    .string()
+    .optional()
+    .transform((v) => (v ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -2,7 +2,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Item, ItemClaim, Prisma, PrismaClient, Section, ShareLink, User } from '@prisma/client';
 import { z } from 'zod';
 import { firstIssue } from '../auth/validation.js';
-import { fetchMetadata, parseProductUrl, storeFromUrl } from './metadata.js';
+import { fetchMetadata as readMetadata, parseProductUrl, storeFromUrl, type MetadataSource } from './metadata.js';
+import { isMercadoLibreUrl } from '../integrations/mercadolibre.js';
 
 // Mi lista: secciones y productos del dueño. Todas las rutas son solo del dueño de la lista.
 
@@ -112,6 +113,10 @@ export async function findOrCreateSection(db: PrismaClient, userId: string, rawN
 
 export async function listRoutes(app: FastifyInstance) {
   const { db } = app;
+  const sources: MetadataSource[] = app.mercadoLibre
+    ? [{ handles: isMercadoLibreUrl, lookup: (url) => app.mercadoLibre!.lookup(url) }]
+    : [];
+  const fetchMetadata = (url: URL) => readMetadata(url, sources);
 
   app.addHook('preHandler', async (req, reply) => {
     if (!req.user) return reply.code(401).send({ message: 'Entrá para seguir.' });

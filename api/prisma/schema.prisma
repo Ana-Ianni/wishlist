@@ -200,3 +200,16 @@ model Notification {
   @@index([userId, readAt])
   @@map("notifications")
 }
+
+// Credenciales de integraciones externas de la app (no de un usuario). Hoy: Mercado Libre.
+// Los tokens se guardan cifrados (AES-256-GCM con una clave derivada de SESSION_SECRET).
+// Mercado Libre rota el refresh token en cada uso, por eso vive en la base y no en variables de entorno.
+model IntegrationToken {
+  provider     String   @id
+  accessToken  String   @map("access_token")
+  refreshToken String   @map("refresh_token")
+  expiresAt    DateTime @map("expires_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("integration_tokens")
+}

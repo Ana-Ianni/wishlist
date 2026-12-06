@@ -419,3 +419,14 @@ a.ws-skip {
   color: var(--placeholder);
   cursor: not-allowed;
 }
+
+/* Perfil · Administración */
+.ws-integration code {
+  font-size: 12px;
+  word-break: break-all;
+  color: var(--ink);
+}
+
+a.ws-btn {
+  text-decoration: none;
+}

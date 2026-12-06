@@ -1,6 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/atoms';
-import { AppBar } from '../components/organisms';
+import { AppBar, IntegrationPanel, type IntegrationStatus } from '../components/organisms';
+import { api } from '../lib/api';
 import { ScreenTemplate } from '../components/templates';
 import { useAuth } from '../auth/AuthContext';
 
@@ -31,12 +33,34 @@ export function NoticesPage() {
 export function ProfilePage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const result = params.get('ml');
+  // Si la cuenta no administra la app, la API responde 403 y el panel no aparece.
+  const [ml, setMl] = useState<IntegrationStatus>();
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api<IntegrationStatus>('/ml/status').then(setMl, () => setMl(undefined));
+  }, []);
   return (
     <ScreenTemplate appBar={<AppBar root title="Mi" accent="perfil" />}>
       <div className="ws-empty">
         <strong>@{user?.handle}</strong>
         <span>Tu cumpleaños y tus datos para regalar llegan en la etapa 5. Todo va a ser opcional.</span>
       </div>
+      {ml && (
+        <IntegrationPanel
+          status={ml}
+          result={result === 'conectado' || result === 'error' ? result : undefined}
+          connectHref="/api/ml/connect"
+          busy={busy}
+          onDisconnect={async () => {
+            setBusy(true);
+            await api('/ml/disconnect', { method: 'POST' }).catch(() => undefined);
+            setMl(await api<IntegrationStatus>('/ml/status').catch(() => undefined));
+            setBusy(false);
+          }}
+        />
+      )}
       <div className="ws-screen__pad">
         <Button
           onClick={async () => {
