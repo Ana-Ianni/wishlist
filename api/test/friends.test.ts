@@ -76,6 +76,8 @@ describe('publicNotice', () => {
       itemId: 'i1',
       title: 'Taza',
       handle: null,
+      exchangeId: null,
+      name: null,
     });
   });
 });

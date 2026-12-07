@@ -13,6 +13,8 @@ export function publicNotice(n: Notification) {
     itemId: typeof payload.itemId === 'string' ? payload.itemId : null,
     title: typeof payload.title === 'string' ? payload.title : null,
     handle: typeof payload.handle === 'string' ? payload.handle : null,
+    exchangeId: typeof payload.exchangeId === 'string' ? payload.exchangeId : null,
+    name: typeof payload.name === 'string' ? payload.name : null,
   };
 }
 

@@ -70,7 +70,7 @@ export function fieldValuesFor(allowed: { id: string }[], input: Record<string, 
     .filter((v) => ids.has(v.fieldId) && v.value !== '');
 }
 
-const priceSchema = z
+export const priceSchema = z
   .union([z.number(), z.string().trim()])
   .transform((v, ctx) => {
     if (v === '') return null;

@@ -3,6 +3,7 @@ import { Prisma, type ItemClaim, type PrismaClient, type User } from '@prisma/cl
 import { z } from 'zod';
 import { firstIssue, handleSchema } from '../auth/validation.js';
 import { publicSection } from '../list/routes.js';
+import { exchangesGiving, isoDay } from '../exchanges/routes.js';
 
 // /api/friends: amistades (SPEC § Perfiles privados) y la lista de un amigo con "Lo voy a comprar"
 // y "Ya lo compré" (SPEC § Estados de un ítem). Quién tomó un producto nunca se le muestra al dueño.
@@ -68,6 +69,10 @@ export async function friendsRoutes(app: FastifyInstance) {
   });
 
   const me = (req: FastifyRequest) => req.user as User;
+
+  // La lista se ve con amistad mutua o, mientras dura, si el amigo invisible te la asignó.
+  const canSeeList = async (viewerId: string, ownerId: string) =>
+    (await areFriends(db, viewerId, ownerId)) || (await exchangesGiving(db, viewerId, ownerId)).length > 0;
 
   const between = (a: string, b: string) =>
     db.friendship.findMany({
@@ -179,13 +184,14 @@ export async function friendsRoutes(app: FastifyInstance) {
     return reply.code(204).send();
   });
 
-  // Lista de un amigo. Sin amistad aceptada, 404 (no se distingue de un usuario que no existe).
+  // Lista de un amigo, o de quien te tocó en un amigo invisible vigente. Si no, 404 (no se
+  // distingue de un usuario que no existe).
   app.get<{ Params: { handle: string } }>('/:handle/list', async (req, reply) => {
     const viewerId = me(req).id;
     const owner = await db.user.findUnique({ where: { handle: normalizeHandle(req.params.handle) } });
-    if (!owner || owner.id === viewerId || !(await areFriends(db, viewerId, owner.id))) {
-      return reply.code(404).send({ message: 'Solo ves la lista de tus amigos.' });
-    }
+    if (!owner || owner.id === viewerId) return reply.code(404).send({ message: 'Solo ves la lista de tus amigos.' });
+    const [friend, exchanges] = await Promise.all([areFriends(db, viewerId, owner.id), exchangesGiving(db, viewerId, owner.id)]);
+    if (!friend && exchanges.length === 0) return reply.code(404).send({ message: 'Solo ves la lista de tus amigos.' });
     const [sections, items] = await Promise.all([
       db.section.findMany({ where: { userId: owner.id }, orderBy: { position: 'asc' }, include: { fields: true } }),
       db.item.findMany({
@@ -196,6 +202,15 @@ export async function friendsRoutes(app: FastifyInstance) {
     ]);
     return {
       owner: { handle: owner.handle, displayName: owner.displayName },
+      access: friend ? ('friend' as const) : ('exchange' as const),
+      // Amigos invisibles en los que le regalás a esta persona (para el filtro de precio).
+      exchanges: exchanges.map((ex) => ({
+        id: ex.id,
+        name: ex.name,
+        endsOn: isoDay(ex.endsOn),
+        priceLimit: ex.priceLimit === null ? null : Number(ex.priceLimit),
+        currency: ex.currency,
+      })),
       sections: sections.map(publicSection),
       items: items.map((item) => ({
         id: item.id,
@@ -223,7 +238,7 @@ export async function friendsRoutes(app: FastifyInstance) {
       if (!parsed.success) return reply.code(400).send({ message: 'Elegí si ya lo compraste o solo lo reservás.' });
       const viewerId = me(req).id;
       const item = await db.item.findUnique({ where: { id: req.params.id }, include: { claim: true } });
-      if (!item || item.userId === viewerId || !(await areFriends(db, viewerId, item.userId))) {
+      if (!item || item.userId === viewerId || !(await canSeeList(viewerId, item.userId))) {
         return reply.code(404).send({ message: 'Ese producto ya no está en la lista.' });
       }
       const { status } = parsed.data;
@@ -267,7 +282,7 @@ export async function friendsRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const viewerId = me(req).id;
       const item = await db.item.findUnique({ where: { id: req.params.id }, include: { claim: true } });
-      if (!item || item.userId === viewerId || !(await areFriends(db, viewerId, item.userId))) {
+      if (!item || item.userId === viewerId || !(await canSeeList(viewerId, item.userId))) {
         return reply.code(404).send({ message: 'Ese producto ya no está en la lista.' });
       }
       if (!item.claim) return { state: 'free' as const };
