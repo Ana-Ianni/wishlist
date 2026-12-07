@@ -903,7 +903,7 @@ a.ws-btn {
 
 /* La lupa lleva el color de la app aunque el campo no tenga el foco. */
 .ws-friends__search .ws-search > .ws-icon {
-  color: var(--accent-text);
+  color: var(--secondary);
 }
 
 /* Aire entre la búsqueda y lo que encontró. */
@@ -953,6 +953,19 @@ a.ws-btn {
   line-height: 20px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Estado a la derecha de la fila ("Enviada"): texto con ícono, sin pill. */
+.ws-person__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-8);
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
 .ws-person__detail {

@@ -106,7 +106,12 @@ export function FriendsPage() {
           </Button>
         );
       case 'requested':
-        return <span className="ws-status ws-status--taken">Enviada</span>;
+        return (
+          <span className="ws-person__state">
+            <Icon name="check" size={16} />
+            Enviada
+          </span>
+        );
       default:
         return null;
     }
