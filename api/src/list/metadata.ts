@@ -246,31 +246,74 @@ function metaTags(html: string): Map<string, string> {
 
 type Json = Record<string, unknown>;
 
-function findProduct(node: unknown): Json | undefined {
-  if (Array.isArray(node)) {
-    for (const child of node) {
-      const found = findProduct(child);
-      if (found) return found;
-    }
-    return undefined;
-  }
-  if (!node || typeof node !== 'object') return undefined;
-  const obj = node as Json;
-  const type = obj['@type'];
-  if (type === 'Product' || (Array.isArray(type) && type.includes('Product'))) return obj;
-  return findProduct(obj['@graph']);
+interface Candidate {
+  product: Json;
+  // Viene de mainEntity de la página: es el producto principal, no una recomendación.
+  main: boolean;
 }
 
-function jsonLdProduct(html: string): Json | undefined {
+const isProduct = (obj: Json) => {
+  const type = obj['@type'];
+  return type === 'Product' || (Array.isArray(type) && type.includes('Product'));
+};
+
+function collectProducts(node: unknown, main: boolean, out: Candidate[]) {
+  if (Array.isArray(node)) {
+    for (const child of node) collectProducts(child, main, out);
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  const obj = node as Json;
+  if (isProduct(obj)) out.push({ product: obj, main });
+  collectProducts(obj['@graph'], main, out);
+  collectProducts(obj.mainEntity, true, out);
+}
+
+// "https://x.com/a/b/?q#h" → "x.com/a/b": para comparar links de producto.
+function pageKey(value: unknown, base: URL): string | undefined {
+  if (typeof value !== 'string' || !value) return undefined;
+  try {
+    const url = new URL(decodeEntities(value), base);
+    return `${url.hostname.replace(/^www\./, '')}${url.pathname.replace(/\/+$/, '')}`.toLowerCase();
+  } catch {
+    return undefined;
+  }
+}
+
+// Links con los que el producto dice a qué página pertenece.
+function productPages(product: Json, base: URL): string[] {
+  const owner = product.mainEntityOfPage;
+  const offers = Array.isArray(product.offers) ? product.offers[0] : product.offers;
+  return [
+    product.url,
+    product['@id'],
+    typeof owner === 'string' ? owner : (owner as Json | undefined)?.['@id'],
+    (offers as Json | undefined)?.url,
+  ].flatMap((v) => pageKey(v, base) ?? []);
+}
+
+// Muchas tiendas suman a la página los productos recomendados ("También te puede interesar"),
+// cada uno con su JSON-LD. El producto correcto es el que apunta a esta página (o a su canonical),
+// o el mainEntity de la página. Uno que apunta a otra página nunca es el de este link.
+function jsonLdProduct(html: string, url: URL, canonical: string[]): Json | undefined {
+  const candidates: Candidate[] = [];
   for (const [, body] of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
-      const found = findProduct(JSON.parse(body!.trim()));
-      if (found) return found;
+      collectProducts(JSON.parse(body!.trim()), false, candidates);
     } catch {
       // JSON-LD roto: se sigue con OpenGraph.
     }
   }
-  return undefined;
+  const here = new Set([pageKey(url.toString(), url), ...canonical.map((c) => pageKey(c, url))].filter(Boolean));
+  const scored = candidates.map((c) => {
+    const pages = productPages(c.product, url);
+    return { ...c, matches: pages.some((p) => here.has(p)), elsewhere: pages.length > 0 && !pages.some((p) => here.has(p)) };
+  });
+  return (
+    scored.find((c) => c.matches)?.product ??
+    scored.find((c) => c.main && !c.elsewhere)?.product ??
+    (scored.length === 1 && !scored[0]!.elsewhere ? scored[0]!.product : undefined)
+  );
 }
 
 function firstImage(value: unknown): string | undefined {
@@ -299,7 +342,12 @@ export function tidyTitle(title: string | undefined): string | undefined {
 
 export function parseMetadata(html: string, url: URL): ProductMetadata {
   const meta = metaTags(html);
-  const product = jsonLdProduct(html);
+  const canonical = [
+    meta.get('og:url'),
+    html.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1],
+    html.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*rel=["']canonical["']/i)?.[1],
+  ].filter((v): v is string => Boolean(v));
+  const product = jsonLdProduct(html, url, canonical);
   const offersRaw = product?.offers;
   const offers = (Array.isArray(offersRaw) ? offersRaw[0] : offersRaw) as Json | undefined;
 

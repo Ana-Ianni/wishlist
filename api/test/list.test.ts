@@ -141,3 +141,31 @@ describe('campos por sección', () => {
     expect(fieldValuesFor([{ id: 'talle' }], undefined)).toEqual([]);
   });
 });
+
+describe('producto correcto entre recomendados', () => {
+  const page = new URL('https://www.libreria.com/productos/una-corte-xr3z9/');
+  const ld = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+  const recommended = {
+    '@type': 'Product',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://www.libreria.com/productos/percy-jackson/' },
+    name: 'EL LADRON DEL RAYO',
+    offers: { price: '30000', priceCurrency: 'ARS' },
+  };
+
+  it('usa el mainEntity de la página y no el primer recomendado', () => {
+    const html =
+      ld({ '@type': 'WebPage', mainEntity: { '@type': 'Product', name: 'UNA CORTE DE MELODIAS OLVIDADAS', offers: { price: '51900' } } }) +
+      ld(recommended);
+    expect(parseMetadata(ld(recommended) + html, page)).toMatchObject({ title: 'Una corte de melodias olvidadas', price: 51900 });
+  });
+
+  it('elige el producto que apunta a esta página aunque venga después', () => {
+    const html = ld(recommended) + ld({ '@type': 'Product', url: 'https://libreria.com/productos/una-corte-xr3z9', name: 'Una corte' });
+    expect(parseMetadata(html, page).title).toBe('Una corte');
+  });
+
+  it('si el único producto es de otra página, usa OpenGraph', () => {
+    const html = '<meta property="og:title" content="Una corte de melodías">' + ld(recommended);
+    expect(parseMetadata(html, page)).toMatchObject({ title: 'Una corte de melodías', price: undefined });
+  });
+});
