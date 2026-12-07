@@ -16,6 +16,10 @@ interface Props {
   // Cuántos productos tienen cargado cada campo, para avisar antes de sacarlo.
   usage: Record<string, number>;
   onSubmit: (values: SectionValues) => Promise<AuthFailure | void>;
+  // Cuántos productos tiene la sección, para avisar al eliminarla.
+  itemCount: number;
+  // Elimina la sección. Devuelve el mensaje de error si no se pudo.
+  onDelete: () => Promise<string | undefined>;
 }
 
 interface Row {
@@ -25,7 +29,7 @@ interface Row {
 }
 
 // Editar sección: nombre y campos propios (ej.: "Talle" en Ropa) que se completan en cada producto.
-export function SectionForm({ section, usage, onSubmit }: Props) {
+export function SectionForm({ section, usage, onSubmit, itemCount, onDelete }: Props) {
   const nextKey = useRef(0);
   const [name, setName] = useState(section.name);
   const [rows, setRows] = useState<Row[]>(section.fields.map((f) => ({ key: f.id, id: f.id, name: f.name })));
@@ -33,6 +37,8 @@ export function SectionForm({ section, usage, onSubmit }: Props) {
   const [failure, setFailure] = useState<AuthFailure>();
   const [busy, setBusy] = useState(false);
   const [focusKey, setFocusKey] = useState<string>();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const remove = (key: string) => {
     setRows((list) => list.filter((r) => r.key !== key));
@@ -125,6 +131,32 @@ export function SectionForm({ section, usage, onSubmit }: Props) {
           <p className="ws-helper">Llegaste al máximo de {FIELD_LIMIT} campos por sección.</p>
         )}
       </fieldset>
+
+      <Button variant="danger-ghost" icon="trash" onClick={() => setConfirmDelete(true)}>
+        Eliminar sección
+      </Button>
+      {confirmDelete && (
+        <ConfirmDialog
+          title={`¿Eliminar “${section.name}”?`}
+          text={
+            itemCount === 0
+              ? 'La sección está vacía: se elimina con sus campos.'
+              : `${itemCount === 1 ? 'Su producto sigue' : `Sus ${itemCount} productos siguen`} en tu lista, en “Sin sección”, sin los datos de los campos de esta sección.`
+          }
+          confirmLabel="Eliminar"
+          busy={deleting}
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={async () => {
+            setDeleting(true);
+            const error = await onDelete();
+            setDeleting(false);
+            if (error) {
+              setConfirmDelete(false);
+              setFailure({ message: error });
+            }
+          }}
+        />
+      )}
 
       <div className="ws-formfooter">
         <Button type="submit" variant="primary" full disabled={busy || confirming !== undefined}>

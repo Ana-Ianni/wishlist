@@ -284,6 +284,14 @@ export async function listRoutes(app: FastifyInstance) {
     }
   });
 
+  // Eliminar una sección: sus productos quedan en la lista, en "Sin sección", y pierden los
+  // valores de los campos de esa sección (igual que al cambiar de sección). Lo tomado sigue tomado.
+  app.delete<{ Params: { id: string } }>('/sections/:id', async (req, reply) => {
+    const { count } = await db.section.deleteMany({ where: { id: req.params.id, userId: me(req).id } });
+    if (count === 0) return reply.code(404).send({ message: 'Esa sección ya no existe.' });
+    return reply.code(204).send();
+  });
+
   // Trae los datos de la página del producto para completar el formulario.
   app.post(
     '/preview',

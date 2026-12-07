@@ -10,6 +10,7 @@ import type { Section } from '../lib/list';
 interface SectionData {
   section: Section;
   usage: Record<string, number>;
+  items: number;
 }
 
 function failure(err: unknown): AuthFailure {
@@ -53,6 +54,15 @@ export function SectionPage() {
           <SectionForm
             section={data.section}
             usage={data.usage}
+            itemCount={data.items}
+            onDelete={async () => {
+              try {
+                await api(`/list/sections/${id}`, { method: 'DELETE' });
+                navigate('/', { replace: true });
+              } catch (err) {
+                return failure(err).message;
+              }
+            }}
             onSubmit={async (values) => {
               try {
                 await api(`/list/sections/${id}`, { method: 'PATCH', body: values });

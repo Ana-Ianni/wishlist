@@ -5,7 +5,7 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 ## Pantallas (prototipo)
 1. **Mi lista**: secciones como pills (Todo + secciones + "+ Sección" que crea una al instante), cards agrupadas por sección, botón Agregar, ícono de compartir. Tocar una card abre Editar.
 2. **Agregar producto**: pegar link → se traen nombre/tienda/precio ("Datos encontrados"; alternativa de carga manual) → Sección (dropdown + "Nueva sección") → Nota opcional (talle, color; sin datos personales). Si la tienda no publica el precio, se carga a mano con su moneda (pesos, dólares o euros); en Editar también se puede corregir.
-2b. **Editar sección** (lápiz junto al título del grupo): nombre y campos propios de la sección, con "Agregar campo" y X por campo (confirmación en modal si hay productos con ese dato).
+2b. **Editar sección** (lápiz junto al título del grupo): nombre y campos propios de la sección, con "Agregar campo" y X por campo (confirmación en modal si hay productos con ese dato), y "Eliminar sección" con confirmación.
 2c. **Editar producto**: link, nombre, sección, nota, Eliminar con confirmación en modal. Si el producto ya fue tomado, aviso de que cambiarlo no notifica a quien lo tomó.
 3. **Link temporal**: ocasión, fecha de vencimiento elegida en calendario (mañana a 90 días), qué secciones se comparten, mostrar notas sí/no, links activos con Anular. Crear → copiar / ver como lo ve otra persona. Botones de demo "Simular vencimiento" (solo prototipo).
 4. **Vista pública del link**: solo lectura, sin cuenta; para "Lo voy a comprar" hace falta cuenta.
@@ -23,7 +23,7 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
   - Lo que se toma figura "Tomado" para los demás. **El dueño no recibe notificación y su lista no cambia mientras el link está activo.**
   - Al **vencer o anularse** el link, la lista del dueño se actualiza (los tomados pasan a "Regalado") y recibe un único aviso resumen si hubo al menos uno.
   - Si se toman **todos** los artículos compartidos, el link termina antes: la lista se actualiza y el dueño recibe "Te regalaron todos los artículos de la lista X".
-- **Secciones**: el dueño crea secciones libres (Ropa, Hogar, Hobby…); nombre repetido (sin distinguir mayúsculas) reutiliza la existente. En un link se elige qué secciones se muestran.
+- **Secciones**: el dueño crea secciones libres (Ropa, Hogar, Hobby…); nombre repetido (sin distinguir mayúsculas) reutiliza la existente. En un link se elige qué secciones se muestran. Eliminar una sección no borra sus productos: pasan a "Sin sección" y pierden los valores de los campos de esa sección; lo tomado sigue tomado.
 - **Perfil**: nada obligatorio; visible solo para amigos, nunca en links temporales. El cumpleaños exporta quien lo mira (para recordar el de su amigo).
 - **Notas por producto**: texto corto pensado para talle/color/modelo.
 - **Campos por sección**: el dueño puede sumar a cada sección campos propios de texto corto (ej.: "Talle" en Ropa; hasta 8, sin nombres repetidos). Aparecen como opcionales al agregar o editar un producto de esa sección, además de la nota. Los valores se ven donde se ve el producto: amigos y links temporales, siempre (no dependen de "mostrar notas"). Sacar un campo borra sus valores, con aviso de cuántos productos lo tenían. Si un producto cambia de sección, pierde los valores de los campos de la anterior.
