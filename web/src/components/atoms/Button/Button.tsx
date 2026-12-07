@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Icon, type IconName } from '../Icon/Icon';
 
-type Variant = 'primary' | 'ghost' | 'ink' | 'danger' | 'danger-ghost' | 'link' | 'dashed';
+type Variant = 'primary' | 'soft' | 'ghost' | 'ink' | 'danger' | 'danger-ghost' | 'link' | 'dashed';
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

@@ -13,6 +13,8 @@
 .ws-btn--full{width:100%}
 .ws-btn--sm{min-height:var(--size-touch);border-radius:var(--radius-input)}
 .ws-btn--primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent-text)}
+.ws-btn--soft{background:var(--accent-bg);color:var(--accent-ink);border-color:transparent}
+.ws-btn--soft:hover:not(:disabled){border-color:var(--secondary)}
 .ws-btn--ink{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ws-btn--ghost{background:transparent;color:var(--ink);border-color:var(--edge)}
 .ws-btn--danger{background:var(--danger);color:var(--on-danger);border-color:var(--danger)}

@@ -108,7 +108,7 @@ export function FriendsPage() {
         );
       case 'incoming':
         return (
-          <Button variant="primary" size="sm" onClick={() => request(r.handle)} disabled={busy === `req-${r.handle}`}>
+          <Button variant="soft" size="sm" onClick={() => request(r.handle)} disabled={busy === `req-${r.handle}`}>
             Aceptar
           </Button>
         );
@@ -226,7 +226,7 @@ export function FriendsPage() {
           </h2>
           {data.incoming.map((r) => (
             <PersonRow key={r.id} handle={r.handle} detail="Quiere ser tu amigo">
-              <Button variant="primary" size="sm" onClick={() => answer(r.id, 'accept')} disabled={busy === r.id}>
+              <Button variant="soft" size="sm" onClick={() => answer(r.id, 'accept')} disabled={busy === r.id}>
                 Aceptar
               </Button>
               <IconButton
