@@ -823,3 +823,62 @@ a.ws-btn {
   flex-direction: column;
   gap: var(--space-16);
 }
+
+/* ── Encabezado en el teléfono ──────────────────────────────
+   Título grande (60px) al abrir; al bajar vuelve a 40px. El selector de vista y las pills
+   bajan de tono para que el título mande. Desde 900px no cambia nada. */
+@media (max-width: 899px) {
+  .ws-appbar--root h1 {
+    font-size: 60px;
+    line-height: 60px;
+    transition: font-size 200ms ease, line-height 200ms ease;
+  }
+
+  .ws-screen--scrolled .ws-appbar--root h1 {
+    font-size: 40px;
+    line-height: 40px;
+  }
+
+  .ws-appbar--root .ws-segmented {
+    padding: 0;
+    border: 0;
+    gap: 2px;
+  }
+
+  .ws-appbar--root .ws-segmented__option {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+  }
+
+  .ws-appbar--root .ws-segmented__option[aria-pressed='true'] {
+    background: var(--gray);
+    color: var(--ink);
+  }
+
+  .ws-pills .ws-pill {
+    min-height: 32px;
+    padding: 0 var(--space-12);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    border-color: var(--line);
+  }
+
+  .ws-pills .ws-pill[aria-pressed='true'] {
+    background: var(--gray);
+    border-color: var(--gray);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .ws-pills .ws-pill--add {
+    padding: 0 var(--space-8);
+  }
+}
+
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .ws-appbar--root h1 {
+    transition: none;
+  }
+}
