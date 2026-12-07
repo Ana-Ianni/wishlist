@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Icon } from '../Icon/Icon';
 
-// Miniatura del producto. La imagen es decorativa: el nombre ya está en la card.
-export function Thumb({ src }: { src?: string | null }) {
+// Miniatura del producto. `alt` es el nombre del producto: toda imagen lleva texto alternativo.
+export function Thumb({ src, alt }: { src?: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
   return (
-    <span className="ws-thumb" aria-hidden="true">
+    <span className="ws-thumb">
       {src && !failed ? (
-        <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+        <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
       ) : (
         <Icon name="image" size={22} />
       )}

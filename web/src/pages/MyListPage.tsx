@@ -86,7 +86,17 @@ export function MyListPage() {
           root
           title="Mi"
           accent="lista"
-          end={<IconButton icon="share" label="Compartir con un link (llega en la etapa 4)" disabled />}
+          end={
+            <>
+              {/* En el teléfono el selector de vista va acá; en pantallas grandes, junto a las pills. */}
+              {data && !empty && (
+                <span className="ws-mobile-only">
+                  <ViewToggle value={view} onChange={changeView} />
+                </span>
+              )}
+              <IconButton icon="link" label="Compartir con un link (llega en la etapa 4)" disabled />
+            </>
+          }
         />
       }
       overlay={data && !empty ? <Fab onClick={add}>Agregar</Fab> : undefined}
@@ -113,7 +123,13 @@ export function MyListPage() {
             selected={selected}
             onSelect={select}
             onCreate={createSection}
-            end={!empty && <ViewToggle value={view} onChange={changeView} />}
+            end={
+              !empty && (
+                <span className="ws-desktop-only">
+                  <ViewToggle value={view} onChange={changeView} />
+                </span>
+              )
+            }
           />
 
           {empty ? (

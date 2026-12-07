@@ -198,7 +198,7 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
 
       {!isAdd && saved && (
         <div className="ws-card ws-card--preview">
-          <Thumb src={saved.imageUrl} />
+          <Thumb src={saved.imageUrl} alt={title.trim() || saved.title} />
           <span className="ws-card__body">
             <span className="ws-card__name">{title.trim() || saved.title}</span>
             <span className="ws-card__meta">{itemMeta(saved.store, saved.price, saved.currency) || 'Sin precio'}</span>
@@ -233,7 +233,7 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
 
       {showPreview && (
         <div className="ws-card ws-card--preview">
-          <Thumb src={found.imageUrl} />
+          <Thumb src={found.imageUrl} alt={title.trim() || found.title || ''} />
           <span className="ws-card__body">
             <span className="ws-card__name">{title}</span>
             <span className="ws-card__meta">{itemMeta(found.store, found.price, found.currency)}</span>

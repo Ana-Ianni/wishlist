@@ -33,7 +33,7 @@ export function ProductCard({ item, section, onOpen, onDelete, layout = 'list' }
   return (
     <div className={grid ? 'ws-cardrow ws-cardrow--tile' : 'ws-cardrow'}>
       <button type="button" className={classes.join(' ')} onClick={onOpen}>
-        <Thumb src={item.imageUrl} />
+        <Thumb src={item.imageUrl} alt={item.title} />
         <span className="ws-card__body">
           <span className="ws-card__name">
             <span className="ws-sr-only">Editar </span>

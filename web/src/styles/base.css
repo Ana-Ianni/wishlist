@@ -663,3 +663,22 @@ a.ws-btn {
 .ws-cardrow--tile .ws-confirm__actions {
   flex-direction: column;
 }
+
+/* Mostrar algo solo en el teléfono o solo desde 900px (el selector de vista de Mi lista). */
+.ws-desktop-only {
+  display: none;
+}
+
+.ws-mobile-only {
+  display: contents;
+}
+
+@media (min-width: 900px) {
+  .ws-desktop-only {
+    display: contents;
+  }
+
+  .ws-mobile-only {
+    display: none;
+  }
+}
