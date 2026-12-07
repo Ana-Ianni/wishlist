@@ -1313,3 +1313,270 @@ body:has(.ws-dialog[open]) {
   padding-top: var(--space-24);
   padding-bottom: var(--space-24);
 }
+
+/* ── Amigo invisible ────────────────────────────────────── */
+/* Formulario que ocupa el alto disponible, con las acciones al pie. */
+.ws-fillform {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+h2.ws-fieldset__title {
+  margin: 0;
+}
+
+.ws-muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Lista de amigos para elegir participantes: inicial, @usuario y casilla a la derecha. */
+.ws-picklist {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-12);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.ws-picklist > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.ws-picklist .ws-check {
+  min-height: 56px;
+  cursor: pointer;
+}
+
+.ws-picklist .ws-avatar {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.ws-picklist__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-check--fixed .ws-muted {
+  font-size: 13px;
+}
+
+/* Participantes como fichas de texto. */
+.ws-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.ws-chip {
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Detalle del evento. */
+.ws-exchange {
+  gap: var(--space-16);
+}
+
+.ws-exchange__name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+}
+
+.ws-exchange__meta {
+  margin: var(--space-4) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.ws-exchange__giftee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-20) var(--space-16);
+  border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+  background: color-mix(in srgb, var(--secondary) 8%, var(--surface));
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.ws-exchange__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ws-exchange__avatar {
+  width: 56px;
+  min-height: 56px;
+  font-size: 22px;
+  background: color-mix(in srgb, var(--secondary) 18%, var(--surface));
+  color: var(--secondary);
+}
+
+.ws-exchange__handle {
+  font-size: 20px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.ws-exchange__cta {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: var(--size-touch);
+  border: 1px solid var(--secondary);
+  border-radius: var(--radius-input);
+  color: var(--secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ws-exchange__cta:hover {
+  background: color-mix(in srgb, var(--secondary) 12%, transparent);
+}
+
+.ws-exchange__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ws-exchange__people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ws-exchange__only {
+  text-align: center;
+}
+
+/* Card del evento en Amigos, entre la búsqueda y la lista. */
+.ws-exchangecard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ws-exchangecard:hover {
+  border-color: var(--secondary);
+}
+
+.ws-exchangecard__icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--secondary) 18%, var(--surface));
+  color: var(--secondary);
+}
+
+.ws-exchangecard__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ws-exchangecard__name {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ws-exchangecard__meta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ws-exchangecard__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Lista vista desde un amigo invisible: aviso y filtro de precio. */
+.ws-limitbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ws-limitchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-limitchip[aria-pressed='true'] {
+  border-color: var(--secondary);
+  background: color-mix(in srgb, var(--secondary) 14%, transparent);
+  color: var(--secondary);
+}
+
+.ws-exchanges {
+  list-style: none;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ws-limitbar + .ws-notice,
+.ws-notice + .ws-limitbar {
+  margin-top: var(--space-4);
+}

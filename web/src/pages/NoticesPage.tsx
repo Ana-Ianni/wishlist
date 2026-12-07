@@ -22,6 +22,15 @@ function describe(n: Notice): { icon: IconName; tone: Tone; text: string; action
         text: `@${n.handle} aceptó tu solicitud`,
         action: n.handle ? { to: `/amigos/${n.handle}`, label: 'Ver su lista' } : undefined,
       };
+    case 'exchange_added':
+      return {
+        icon: 'dice',
+        tone: 'friend',
+        text: `@${n.handle} te sumó al amigo invisible “${n.name}”`,
+        action: n.exchangeId ? { to: `/amigo-invisible/${n.exchangeId}`, label: 'Ver a quién le regalás' } : undefined,
+      };
+    case 'exchange_cancelled':
+      return { icon: 'dice', tone: 'neutral', text: `@${n.handle} canceló el amigo invisible “${n.name}”` };
     case 'friend_request':
       return { icon: 'users', tone: 'friend', text: `@${n.handle} quiere ser tu amigo`, action: { to: '/amigos', label: 'Responder' } };
     default:

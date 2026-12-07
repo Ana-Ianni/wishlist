@@ -5,6 +5,8 @@ interface Props {
   title: string;
   text?: string;
   confirmLabel: string;
+  // Texto del botón que cierra sin hacer nada (por defecto, "Cancelar").
+  cancelLabel?: string;
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -13,7 +15,7 @@ interface Props {
 // Confirmación modal, centrada sobre toda la app con el fondo difuminado. Usa <dialog> nativo:
 // queda por encima de todo, encierra el foco y Escape cancela. El foco arranca en Cancelar (lo
 // seguro) y al cerrar vuelve al botón que la abrió. Tocar el fondo también cancela.
-export function ConfirmDialog({ title, text, confirmLabel, busy, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ title, text, confirmLabel, cancelLabel = 'Cancelar', busy, onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const textId = useId();
@@ -62,7 +64,7 @@ export function ConfirmDialog({ title, text, confirmLabel, busy, onConfirm, onCa
         )}
         <div className="ws-dialog__actions">
           <Button data-cancel onClick={onCancel} disabled={busy}>
-            Cancelar
+            {cancelLabel}
           </Button>
           <Button variant="danger" onClick={onConfirm} disabled={busy}>
             {busy ? 'Un momento…' : confirmLabel}

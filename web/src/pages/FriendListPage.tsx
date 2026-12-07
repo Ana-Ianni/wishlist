@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Button, IconButton } from '../components/atoms';
+import { Button, Icon, IconButton } from '../components/atoms';
 import { ConfirmDialog, SectionHeader, Toast } from '../components/molecules';
 import { AppBar, AppLoader, BottomSheet, FriendItemCard, ListSkeleton, SectionPills } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
@@ -8,6 +8,7 @@ import { api, ApiError } from '../lib/api';
 import type { FriendItem, FriendItemState, FriendList } from '../lib/friends';
 import type { Section } from '../lib/list';
 import { isFirstLoad } from '../lib/loading';
+import { limitLabel, shortDate, withinLimit } from '../lib/exchanges';
 
 // Lista de un amigo (SPEC § Pantallas 6 y 7): pills de sección, "Lo voy a comprar" con la hoja
 // "¿Ya lo compraste?" y "Ya lo compré" sobre lo que reservaste.
@@ -16,6 +17,9 @@ export function FriendListPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const selected = params.get('seccion');
+  // Si llegás desde un amigo invisible, su id: para volver y para el filtro de precio.
+  const evento = params.get('evento');
+  const [filterOn, setFilterOn] = useState(true);
   const [data, setData] = useState<FriendList>();
   const [error, setError] = useState<string>();
   const [first] = useState(isFirstLoad);
@@ -36,20 +40,33 @@ export function FriendListPage() {
   }, [handle]);
 
   // Solo las secciones con productos: las vacías no le sirven a quien regala.
+  // Límite de precio del amigo invisible en el que le regalás (el del link, o el primero que tenga).
+  const limited = useMemo(() => {
+    const withLimit = (data?.exchanges ?? []).filter((e) => e.priceLimit !== null);
+    return withLimit.find((e) => e.id === evento) ?? withLimit[0];
+  }, [data, evento]);
+  const viaExchange = data?.access === 'exchange' ? (data.exchanges.find((e) => e.id === evento) ?? data.exchanges[0]) : undefined;
+
+  const visible = useMemo(() => {
+    if (!data) return [];
+    if (!limited || !filterOn) return data.items;
+    return data.items.filter((i) => withinLimit(i, limited.priceLimit!, limited.currency));
+  }, [data, limited, filterOn]);
+
   const sections = useMemo(
-    () => (data ? data.sections.filter((s) => data.items.some((i) => i.sectionId === s.id)) : []),
-    [data],
+    () => (data ? data.sections.filter((s) => visible.some((i) => i.sectionId === s.id)) : []),
+    [data, visible],
   );
 
   const groups = useMemo(() => {
     if (!data) return [];
     const list: { id: string; title: string; section?: Section; items: FriendItem[] }[] = sections
       .filter((s) => selected === null || s.id === selected)
-      .map((s) => ({ id: s.id, title: s.name, section: s, items: data.items.filter((i) => i.sectionId === s.id) }));
-    const loose = data.items.filter((i) => i.sectionId === null);
+      .map((s) => ({ id: s.id, title: s.name, section: s, items: visible.filter((i) => i.sectionId === s.id) }));
+    const loose = visible.filter((i) => i.sectionId === null);
     if (selected === null && loose.length > 0) list.push({ id: 'sin-seccion', title: 'Sin sección', items: loose });
     return list;
-  }, [data, sections, selected]);
+  }, [data, visible, sections, selected]);
 
   const setState = (id: string, state: FriendItemState) =>
     setData((d) => d && { ...d, items: d.items.map((i) => (i.id === id ? { ...i, state } : i)) });
@@ -102,14 +119,17 @@ export function FriendListPage() {
     }
   }
 
-  const select = (id: string | null) => setParams(id ? { seccion: id } : {}, { replace: true });
+  const select = (id: string | null) =>
+    setParams({ ...(id ? { seccion: id } : {}), ...(evento ? { evento } : {}) }, { replace: true });
+  const back = () => navigate(evento ? `/amigo-invisible/${evento}` : '/amigos');
+  const hidden = data ? data.items.length - visible.length : 0;
 
   return (
     <ScreenTemplate
       appBar={
         <AppBar
           title={`@${handle}`}
-          start={<IconButton icon="back" label="Volver a Amigos" onClick={() => navigate('/amigos')} />}
+          start={<IconButton icon="back" label={evento ? 'Volver al amigo invisible' : 'Volver a Amigos'} onClick={back} />}
         />
       }
       overlay={toast ? <Toast onClose={closeToast}>{toast}</Toast> : undefined}
@@ -132,7 +152,42 @@ export function FriendListPage() {
         </div>
       )}
 
-      {data && data.items.length > 0 && (
+      {data && (viaExchange || limited) && (
+        <div className="ws-screen__pad">
+          {viaExchange && (
+            <div className="ws-notice">
+              <Icon name="dice" size={20} />
+              <span>
+                Ves esta lista por el amigo invisible <strong>“{viaExchange.name}”</strong>, hasta el {shortDate(viaExchange.endsOn)}. @{handle} no sabe que te tocó.
+              </span>
+            </div>
+          )}
+          {limited && data.items.length > 0 && (
+            <div className="ws-limitbar">
+              <button type="button" className="ws-limitchip" aria-pressed={filterOn} onClick={() => setFilterOn((on) => !on)}>
+                {filterOn && <Icon name="check" size={16} />}
+                {limitLabel(limited.priceLimit!, limited.currency)}
+              </button>
+              {filterOn && hidden > 0 && (
+                <span className="ws-helper">
+                  {hidden === 1
+                    ? 'Ocultamos 1 producto más caro, sin precio o en otra moneda.'
+                    : `Ocultamos ${hidden} productos más caros, sin precio o en otra moneda.`}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {data && data.items.length > 0 && visible.length === 0 && (
+        <div className="ws-empty">
+          <strong>Nada entra en el límite</strong>
+          <span>Sacá el filtro para ver toda la lista.</span>
+        </div>
+      )}
+
+      {data && visible.length > 0 && (
         <>
           {sections.length > 0 && <SectionPills sections={sections} selected={selected} onSelect={select} />}
           {groups.map((group) => (
@@ -154,7 +209,7 @@ export function FriendListPage() {
         </>
       )}
 
-      {data && (
+      {data?.access === 'friend' && (
         <div className="ws-screen__pad ws-unfriend">
           <Button variant="danger-ghost" size="sm" onClick={() => setUnfriending(true)}>
             Desamigarme de @{handle}

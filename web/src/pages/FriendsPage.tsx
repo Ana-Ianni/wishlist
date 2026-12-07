@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { shortDate, type Exchange } from '../lib/exchanges';
 import { Button, Icon, IconButton } from '../components/atoms';
 import { PersonRow, Toast } from '../components/molecules';
 import { AppBar, AppLoader, ListSkeleton } from '../components/organisms';
@@ -34,8 +35,14 @@ export function FriendsPage() {
     if (location.state) navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
 
+  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+
   async function load() {
     setError(undefined);
+    // Los amigos invisibles no frenan la pantalla: si fallan, la card no aparece.
+    api<{ exchanges: Exchange[] }>('/exchanges')
+      .then((res) => setExchanges(res.exchanges))
+      .catch(() => undefined);
     try {
       setData(await api<FriendsData>('/friends'));
     } catch (err) {
@@ -127,7 +134,13 @@ export function FriendsPage() {
 
   return (
     <ScreenTemplate
-      appBar={<AppBar root title="Amigos" />}
+      appBar={
+        <AppBar
+          root
+          title="Amigos"
+          end={<IconButton icon="dice" label="Nuevo amigo invisible" onClick={() => navigate('/amigo-invisible/nuevo')} />}
+        />
+      }
       overlay={toast ? <Toast onClose={closeToast}>{toast}</Toast> : undefined}
     >
       <div className="ws-screen__pad ws-friends">
@@ -171,6 +184,28 @@ export function FriendsPage() {
               </PersonRow>
             ))}
         </div>
+
+        {exchanges.length > 0 && (
+          <ul className="ws-exchanges" aria-label="Amigos invisibles">
+            {exchanges.map((ex) => (
+              <li key={ex.id}>
+                <Link className="ws-exchangecard" to={`/amigo-invisible/${ex.id}`}>
+                  <span className="ws-exchangecard__icon" aria-hidden="true">
+                    <Icon name="dice" size={24} />
+                  </span>
+                  <span className="ws-exchangecard__body">
+                    <span className="ws-exchangecard__name">{ex.name}</span>
+                    <span className="ws-exchangecard__meta">Amigo invisible · hasta el {shortDate(ex.endsOn)}</span>
+                    <span className="ws-exchangecard__cta">
+                      Ver a quién le regalás
+                      <Icon name="right" size={14} />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {error && (

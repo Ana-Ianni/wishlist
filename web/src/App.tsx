@@ -11,6 +11,8 @@ import { UnreadProvider } from './notices/UnreadContext';
 import { MyListPage } from './pages/MyListPage';
 import { ItemPage } from './pages/ItemPage';
 import { SectionPage } from './pages/SectionPage';
+import { ExchangePage } from './pages/ExchangePage';
+import { ExchangeFormPage } from './pages/ExchangeFormPage';
 import { AppLoader } from './components/organisms';
 import { endFirstLoad } from './lib/loading';
 
@@ -43,6 +45,9 @@ export function App() {
               <Route path="/seccion/:id" element={<RequireAccount><SectionPage /></RequireAccount>} />
               <Route path="/amigos" element={<RequireAccount><FriendsPage /></RequireAccount>} />
               <Route path="/amigos/:handle" element={<RequireAccount><FriendListPage /></RequireAccount>} />
+              <Route path="/amigo-invisible/nuevo" element={<RequireAccount><ExchangeFormPage /></RequireAccount>} />
+              <Route path="/amigo-invisible/:id" element={<RequireAccount><ExchangePage /></RequireAccount>} />
+              <Route path="/amigo-invisible/:id/editar" element={<RequireAccount><ExchangeFormPage /></RequireAccount>} />
               <Route path="/avisos" element={<RequireAccount><NoticesPage /></RequireAccount>} />
               <Route path="/perfil" element={<RequireAccount><ProfilePage /></RequireAccount>} />
               <Route path="*" element={<Navigate to="/" replace />} />

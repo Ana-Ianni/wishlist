@@ -10,6 +10,9 @@ const PATHS = {
     '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.3 3.5 5.2"/>',
   bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
+  // Dos dados: el sorteo del amigo invisible.
+  dice:
+    '<rect x="2.5" y="9.5" width="10.5" height="10.5" rx="2.4" transform="rotate(-12 7.75 14.75)"/><path d="M5.4 12.6h.01M10.1 11.6h.01M7.75 14.75h.01M5.4 17.9h.01M10.1 16.9h.01"/><rect x="13.6" y="2.4" width="8.2" height="8.2" rx="2.2" transform="rotate(14 17.7 6.5)"/><path d="M16.1 4.5h.01M19.3 8.5h.01"/>',
   right: '<path d="M9 6l6 6-6 6"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',

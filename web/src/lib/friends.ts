@@ -1,4 +1,5 @@
 import type { FieldValue, Section } from './list';
+import type { ExchangeLimit } from './exchanges';
 
 export type Relation = 'self' | 'none' | 'requested' | 'incoming' | 'friends';
 
@@ -34,18 +35,31 @@ export interface FriendItem {
 
 export interface FriendList {
   owner: { handle: string; displayName: string | null };
+  // 'exchange': no son amigos, la ves porque te tocó en un amigo invisible vigente.
+  access: 'friend' | 'exchange';
+  exchanges: ExchangeLimit[];
   sections: Section[];
   items: FriendItem[];
 }
 
 export interface Notice {
   id: string;
-  type: 'gift_received' | 'link_expiring' | 'link_settled' | 'link_completed' | 'friend_request' | 'friend_accepted';
+  type:
+    | 'gift_received'
+    | 'link_expiring'
+    | 'link_settled'
+    | 'link_completed'
+    | 'friend_request'
+    | 'friend_accepted'
+    | 'exchange_added'
+    | 'exchange_cancelled';
   createdAt: string;
   read: boolean;
   itemId: string | null;
   title: string | null;
   handle: string | null;
+  exchangeId: string | null;
+  name: string | null;
 }
 
 // "Hace un momento", "Hace 5 min", "Hace 3 h", "Ayer", "Hace 2 días", y después la fecha.
