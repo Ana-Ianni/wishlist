@@ -1167,13 +1167,18 @@ a.ws-btn {
 }
 
 @media (min-width: 900px) {
+  /* Una sola fila: ícono, texto y acción centrados en el alto de la card. */
   .ws-notice-row {
     grid-template-columns: 56px minmax(0, 1fr) auto;
   }
 
+  .ws-notice-row__icon {
+    grid-row: auto;
+  }
+
   .ws-notice-row__action {
     grid-column: 3;
-    grid-row: 1 / span 2;
+    grid-row: auto;
     justify-self: end;
     padding: 0 var(--space-12);
     min-height: 40px;
