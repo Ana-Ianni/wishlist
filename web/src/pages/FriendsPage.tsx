@@ -146,7 +146,7 @@ export function FriendsPage() {
               aria-describedby={searchError ? 'buscar-error' : undefined}
             />
           </label>
-          <Button type="submit" disabled={busy === 'search'}>
+          <Button type="submit" variant="primary" disabled={busy === 'search'}>
             Buscar
           </Button>
         </form>

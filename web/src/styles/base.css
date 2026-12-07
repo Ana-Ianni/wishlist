@@ -901,6 +901,16 @@ a.ws-btn {
   padding: 0 var(--space-12);
 }
 
+/* La lupa lleva el color de la app aunque el campo no tenga el foco. */
+.ws-friends__search .ws-search > .ws-icon {
+  color: var(--accent-text);
+}
+
+/* Aire entre la búsqueda y lo que encontró. */
+.ws-friends__result {
+  margin-top: var(--space-8);
+}
+
 .ws-friends__result:empty {
   display: none;
 }
