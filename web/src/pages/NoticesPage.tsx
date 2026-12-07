@@ -9,20 +9,23 @@ import { isFirstLoad } from '../lib/loading';
 import { useUnread } from '../notices/UnreadContext';
 
 // Texto, ícono y acción de cada aviso. Los de regalo nunca dicen quién (CLAUDE.md).
-function describe(n: Notice): { icon: IconName; text: string; action?: { to: string; label: string } } {
+type Tone = 'gift' | 'friend' | 'neutral';
+
+function describe(n: Notice): { icon: IconName; tone: Tone; text: string; action?: { to: string; label: string } } {
   switch (n.type) {
     case 'gift_received':
-      return { icon: 'gift', text: `Alguien te regaló “${n.title ?? 'un producto'}”`, action: { to: '/', label: 'Ver en mi lista' } };
+      return { icon: 'gift', tone: 'gift', text: `Alguien te regaló “${n.title ?? 'un producto'}”`, action: { to: '/', label: 'Ver en mi lista' } };
     case 'friend_accepted':
       return {
         icon: 'users',
+        tone: 'friend',
         text: `@${n.handle} aceptó tu solicitud`,
         action: n.handle ? { to: `/amigos/${n.handle}`, label: 'Ver su lista' } : undefined,
       };
     case 'friend_request':
-      return { icon: 'users', text: `@${n.handle} quiere ser tu amigo`, action: { to: '/amigos', label: 'Responder' } };
+      return { icon: 'users', tone: 'friend', text: `@${n.handle} quiere ser tu amigo`, action: { to: '/amigos', label: 'Responder' } };
     default:
-      return { icon: 'bell', text: 'Tenés un aviso nuevo' };
+      return { icon: 'bell', tone: 'neutral', text: 'Tenés un aviso nuevo' };
   }
 }
 
@@ -75,24 +78,32 @@ export function NoticesPage() {
       {notices && notices.length > 0 && (
         <ul className="ws-screen__pad ws-notices">
           {notices.map((n) => {
-            const { icon, text, action } = describe(n);
+            const { icon, tone, text, action } = describe(n);
             return (
-              <li key={n.id} className={n.read ? 'ws-notice-row' : 'ws-notice-row ws-notice-row--new'}>
-                <span className="ws-avatar ws-avatar--raised" aria-hidden="true">
-                  <Icon name={icon} size={20} />
+              <li key={n.id} className={`ws-notice-row ws-notice-row--${tone}${n.read ? '' : ' ws-notice-row--new'}`}>
+                <span className="ws-notice-row__icon" aria-hidden="true">
+                  <Icon name={icon} size={24} />
                 </span>
                 <div className="ws-notice-row__body">
                   <span className="ws-notice-row__text">
                     {!n.read && <span className="ws-sr-only">Nuevo: </span>}
                     {text}
                   </span>
-                  <span className="ws-notice-row__time">{timeAgo(n.createdAt)}</span>
-                  {action && (
-                    <Link className="ws-notice-row__action" to={action.to}>
-                      {action.label}
-                    </Link>
-                  )}
+                  <span className="ws-notice-row__time">
+                    {timeAgo(n.createdAt)}
+                    {!n.read && (
+                      <span className="ws-notice-row__new" aria-hidden="true">
+                        Nuevo
+                      </span>
+                    )}
+                  </span>
                 </div>
+                {action && (
+                  <Link className="ws-notice-row__action" to={action.to}>
+                    {action.label}
+                    <Icon name="right" size={16} />
+                  </Link>
+                )}
               </li>
             );
           })}

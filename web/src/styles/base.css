@@ -1057,10 +1057,15 @@ a.ws-btn {
   gap: var(--space-8);
 }
 
+/* Aviso: ícono de color según el tipo, texto y hora; la acción abajo en el teléfono y a la
+   derecha desde 900px. Los nuevos llevan borde y punto lima. */
 .ws-notice-row {
-  display: flex;
-  gap: var(--space-12);
-  padding: var(--space-12);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-16);
+  row-gap: var(--space-8);
+  padding: var(--space-16);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
@@ -1068,6 +1073,28 @@ a.ws-btn {
 
 .ws-notice-row--new {
   border-color: var(--accent-text);
+}
+
+.ws-notice-row__icon {
+  grid-row: span 2;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.ws-notice-row--gift .ws-notice-row__icon {
+  background: var(--gift-bg);
+  color: var(--gift);
+}
+
+.ws-notice-row--friend .ws-notice-row__icon {
+  background: color-mix(in srgb, var(--secondary) 18%, var(--surface));
+  color: var(--secondary);
 }
 
 .ws-notice-row__body {
@@ -1084,21 +1111,67 @@ a.ws-btn {
 }
 
 .ws-notice-row__time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
   font-size: 12px;
+  line-height: 16px;
   color: var(--muted);
 }
 
-.ws-notice-row__action {
-  margin-top: var(--space-4);
-  align-self: flex-start;
-  color: var(--ink);
-  font-size: 14px;
+.ws-notice-row__new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
-.ws-notice-row > .ws-avatar {
-  align-self: flex-start;
-  height: var(--size-touch);
+.ws-notice-row__new::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ws-notice-row__action {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 32px;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ws-notice-row__action:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  .ws-notice-row {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+  }
+
+  .ws-notice-row__action {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    padding: 0 var(--space-12);
+    min-height: 40px;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-input);
+  }
+
+  .ws-notice-row__action:hover {
+    text-decoration: none;
+    border-color: var(--secondary);
+  }
 }
 
 /* ── Confirmación modal ─────────────────────────────────── */
