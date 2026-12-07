@@ -439,10 +439,41 @@ a.ws-btn {
   gap: var(--space-8);
 }
 
-.ws-card__fields {
+/* Cards de la lista: todas de la misma altura, con la miniatura cuadrada del mismo tamaño.
+   Nombre hasta 2 líneas; precio y datos (campos y nota) en una línea cada uno, cortados con "…". */
+.ws-card--button {
+  height: calc(var(--size-thumb) + 2 * var(--space-12) + 2px);
+  align-items: center;
+}
+
+.ws-card--button .ws-card__body {
+  gap: 2px;
+}
+
+.ws-card--button .ws-card__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ws-card--button .ws-card__meta,
+.ws-card__extra {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-card__extra {
   font-size: 13px;
   line-height: 18px;
   color: var(--muted);
+}
+
+.ws-card__extra .ws-icon {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 2px;
 }
 
 .ws-sectionform {

@@ -47,8 +47,9 @@
 .ws-pill--add{color:var(--muted);border-style:dashed;padding:0 var(--space-12)}
 
 /* Átomo · Thumbnail / Avatar / Badge */
-.ws-thumb{width:var(--size-thumb);min-height:var(--size-thumb);flex:none;border-radius:var(--radius-sm);background:var(--gray);display:flex;align-items:center;justify-content:center;color:var(--placeholder);overflow:hidden}
-.ws-thumb img{width:100%;height:100%;object-fit:cover}
+.ws-thumb{width:var(--size-thumb);height:var(--size-thumb);flex:none;border-radius:var(--radius-sm);background:var(--gray);display:flex;align-items:center;justify-content:center;color:var(--placeholder);overflow:hidden}
+.ws-thumb:has(img){background:#fff}
+.ws-thumb img{width:100%;height:100%;object-fit:contain;padding:var(--space-4)}
 .ws-avatar{width:var(--size-touch);min-height:var(--size-touch);flex:none;border-radius:var(--radius-pill);background:var(--gray);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--ink)}
 .ws-avatar--raised{background:var(--raised);color:var(--ink)}
 .ws-badge{min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;padding:0 var(--space-4)}

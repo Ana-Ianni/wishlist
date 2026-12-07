@@ -1,4 +1,4 @@
-import { Icon, NoteChip, Sticker, Thumb } from '../../atoms';
+import { Icon, Sticker, Thumb } from '../../atoms';
 import { fieldLabels, itemMeta, type Item, type Section } from '../../../lib/list';
 
 interface Props {
@@ -26,9 +26,20 @@ export function ProductCard({ item, section, onOpen }: Props) {
           <span className="ws-sr-only">Editar </span>
           {item.title}
         </span>
-        {meta && <span className="ws-card__meta">{meta}</span>}
-        {fields.length > 0 && <span className="ws-card__fields">{fields.join(' · ')}</span>}
-        {item.note && <NoteChip>{item.note}</NoteChip>}
+        <span className="ws-card__meta">{meta || 'Sin precio'}</span>
+        {(fields.length > 0 || item.note) && (
+          <span className="ws-card__extra">
+            {fields.join(' · ')}
+            {fields.length > 0 && item.note && ' · '}
+            {item.note && (
+              <>
+                <Icon name="note" size={14} />
+                <span className="ws-sr-only">Nota: </span>
+                {item.note}
+              </>
+            )}
+          </span>
+        )}
       </span>
       {item.gifted ? <Sticker /> : <Icon name="right" size={20} />}
     </button>
