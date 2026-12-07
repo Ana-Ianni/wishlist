@@ -1580,3 +1580,27 @@ h2.ws-fieldset__title {
 .ws-notice + .ws-limitbar {
   margin-top: var(--space-4);
 }
+
+/* En el teléfono, los íconos de los botones de 44px se agrandan a 26px (el botón no cambia).
+   El cesto sobre la imagen de la grilla, en un círculo de 40px, queda en 22px. */
+@media (max-width: 899px) {
+  .ws-iconbtn > .ws-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ws-cardrow--tile > .ws-iconbtn > .ws-icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.ws-fieldset > .ws-search .ws-icon {
+  color: var(--secondary);
+}
+
+.ws-picklist__empty {
+  padding: var(--space-16) 0;
+  color: var(--muted);
+  font-size: 14px;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, IconButton } from '../components/atoms';
+import { Button, Icon, IconButton } from '../components/atoms';
 import { Field, SelectField } from '../components/molecules';
 import { AppBar, AppLoader, FormSkeleton } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
@@ -8,6 +8,9 @@ import { api, ApiError } from '../lib/api';
 import { isoFromToday, MAX_DAYS, MIN_PARTICIPANTS, type Exchange } from '../lib/exchanges';
 import type { FriendsData } from '../lib/friends';
 import { isFirstLoad } from '../lib/loading';
+
+// Desde cuántos amigos aparece el buscador de participantes.
+const SEARCH_FROM = 6;
 
 const CURRENCIES = [
   { value: 'ARS', label: '$ Pesos' },
@@ -39,6 +42,7 @@ export function ExchangeFormPage() {
   const [limit, setLimit] = useState('');
   const [currency, setCurrency] = useState('ARS');
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [query, setQuery] = useState('');
   const [failure, setFailure] = useState<Failure>();
   const [busy, setBusy] = useState(false);
 
@@ -95,6 +99,9 @@ export function ExchangeFormPage() {
     }
   }
 
+  const needle = query.trim().replace(/^@/, '').toLowerCase();
+  const shown = friends?.filter((h) => h.includes(needle));
+
   const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
   const ready = editing ? current : friends;
 
@@ -138,6 +145,8 @@ export function ExchangeFormPage() {
               error={errorFor('name')}
             />
 
+            {/* TODO: usar el calendario propio de la app (el mismo del link temporal y del cumpleaños
+                del perfil) cuando exista. Mientras tanto, el selector de fecha del navegador. */}
             <Field
               label="Termina el"
               name="endsOn"
@@ -191,31 +200,51 @@ export function ExchangeFormPage() {
                 {friends && friends.length === 0 ? (
                   <p className="ws-helper">Para armar un amigo invisible necesitás amigos. Buscalos en Amigos por su @usuario.</p>
                 ) : (
-                  <ul className="ws-picklist">
-                    <li className="ws-check ws-check--fixed">
-                      <span className="ws-avatar" aria-hidden="true">
-                        V
-                      </span>
-                      <span className="ws-picklist__name">Vos</span>
-                      <span className="ws-muted">siempre</span>
-                    </li>
-                    {friends?.map((handle) => (
-                      <li key={handle}>
-                        <label className="ws-check">
-                          <span className="ws-avatar" aria-hidden="true">
-                            {handle.charAt(0).toUpperCase()}
-                          </span>
-                          <span className="ws-picklist__name">@{handle}</span>
-                          <input
-                            type="checkbox"
-                            aria-label={`Sumar a @${handle}`}
-                            checked={picked.has(handle)}
-                            onChange={() => toggle(handle)}
-                          />
-                        </label>
+                  <>
+                    {friends && friends.length >= SEARCH_FROM && (
+                      <label className="ws-search">
+                        <Icon name="search" size={20} />
+                        <span className="ws-sr-only">Buscar entre tus amigos</span>
+                        <input
+                          type="search"
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                          placeholder="Buscar amigo"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                        />
+                      </label>
+                    )}
+                    <ul className="ws-picklist">
+                      <li className="ws-check ws-check--fixed">
+                        <span className="ws-avatar" aria-hidden="true">
+                          V
+                        </span>
+                        <span className="ws-picklist__name">Vos</span>
+                        <span className="ws-muted">siempre</span>
                       </li>
-                    ))}
-                  </ul>
+                      {shown?.map((handle) => (
+                        <li key={handle}>
+                          <label className="ws-check">
+                            <span className="ws-avatar" aria-hidden="true">
+                              {handle.charAt(0).toUpperCase()}
+                            </span>
+                            <span className="ws-picklist__name">@{handle}</span>
+                            <input
+                              type="checkbox"
+                              aria-label={`Sumar a @${handle}`}
+                              checked={picked.has(handle)}
+                              onChange={() => toggle(handle)}
+                            />
+                          </label>
+                        </li>
+                      ))}
+                      {shown && shown.length === 0 && (
+                        <li className="ws-picklist__empty">No tenés amigos con “{query.trim()}”.</li>
+                      )}
+                    </ul>
+                  </>
                 )}
                 {errorFor('participants') && (
                   <p className="ws-error" role="alert">
