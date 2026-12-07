@@ -500,6 +500,14 @@ a.ws-btn {
   margin-right: 2px;
 }
 
+/* Precio y moneda en la misma fila. */
+.ws-pricerow {
+  display: grid;
+  grid-template-columns: 1fr 9.5rem;
+  gap: var(--space-12);
+  align-items: start;
+}
+
 .ws-sectionform {
   display: flex;
   flex-direction: column;

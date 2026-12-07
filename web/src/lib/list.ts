@@ -53,10 +53,12 @@ export function fieldLabels(section: Section | undefined, values: FieldValue[]):
 
 const amount = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 
-// Precio discreto: "$24.900"; otras monedas con su código ("USD 30").
+const SYMBOLS: Record<string, string> = { ARS: '$', USD: 'US$ ', EUR: '€ ' };
+
+// Precio discreto: "$24.900", "US$ 129,99"; otras monedas con su código ("BRL 30").
 export function priceLabel(price: number | null | undefined, currency = 'ARS'): string | null {
   if (price === null || price === undefined) return null;
-  return currency === 'ARS' ? `$${amount.format(price)}` : `${currency} ${amount.format(price)}`;
+  return `${SYMBOLS[currency] ?? `${currency} `}${amount.format(price)}`;
 }
 
 // "tienda · $24.900", o lo que haya.

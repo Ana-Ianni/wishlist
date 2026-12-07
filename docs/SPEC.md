@@ -4,7 +4,7 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 
 ## Pantallas (prototipo)
 1. **Mi lista**: secciones como pills (Todo + secciones + "+ Sección" que crea una al instante), cards agrupadas por sección, botón Agregar, ícono de compartir. Tocar una card abre Editar.
-2. **Agregar producto**: pegar link → se traen nombre/tienda/precio ("Datos encontrados"; alternativa de carga manual) → Sección (dropdown + "Nueva sección") → Nota opcional (talle, color; sin datos personales).
+2. **Agregar producto**: pegar link → se traen nombre/tienda/precio ("Datos encontrados"; alternativa de carga manual) → Sección (dropdown + "Nueva sección") → Nota opcional (talle, color; sin datos personales). Si la tienda no publica el precio, se carga a mano con su moneda (pesos, dólares o euros); en Editar también se puede corregir.
 2b. **Editar sección** (lápiz junto al título del grupo): nombre y campos propios de la sección, con "Agregar campo" y X por campo (confirmación inline si hay productos con ese dato).
 2c. **Editar producto**: link, nombre, sección, nota, Eliminar con confirmación inline. Si el producto ya fue tomado, aviso de que cambiarlo no notifica a quien lo tomó.
 3. **Link temporal**: ocasión, fecha de vencimiento elegida en calendario (mañana a 90 días), qué secciones se comparten, mostrar notas sí/no, links activos con Anular. Crear → copiar / ver como lo ve otra persona. Botones de demo "Simular vencimiento" (solo prototipo).

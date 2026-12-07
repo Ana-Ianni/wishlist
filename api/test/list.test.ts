@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemClaim, ShareLink } from '@prisma/client';
-import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl, tidyTitle, titleFromSlug } from '../src/list/metadata.js';
+import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl, tidyTitle, titleFromSlug, withoutSiteName } from '../src/list/metadata.js';
 import { FIELD_LIMIT, fieldValuesFor, ownerView, sectionUpdateSchema } from '../src/list/routes.js';
 
 describe('parseProductUrl', () => {
@@ -167,5 +167,24 @@ describe('producto correcto entre recomendados', () => {
   it('si el único producto es de otra página, usa OpenGraph', () => {
     const html = '<meta property="og:title" content="Una corte de melodías">' + ld(recommended);
     expect(parseMetadata(html, page)).toMatchObject({ title: 'Una corte de melodías', price: undefined });
+  });
+});
+
+describe('títulos con el nombre de la tienda', () => {
+  const amazon = new URL('https://www.amazon.com/-/es/SOREL-Botas/dp/B0CMSFHNY2');
+
+  it('saltea el og:title genérico de Amazon y limpia el meta title', () => {
+    const html =
+      '<meta property="og:title" content="Amazon" /><meta property="og:sitename" content="Amazon" />' +
+      '<meta name="title" content="Amazon.com: SOREL Women&#39;s Out N About lV Puffy Waterproof Boot - Arctic Sea : Clothing, Shoes &amp; Jewelry">';
+    expect(parseMetadata(html, amazon).title).toBe("SOREL Women's Out N About lV Puffy Waterproof Boot - Arctic Sea");
+  });
+
+  it('saca la tienda al principio o al final, y deja el resto como está', () => {
+    const tienda = new URL('https://www.tiendita.com.ar/p/1');
+    expect(withoutSiteName('Remera blanca | Tiendita', tienda)).toBe('Remera blanca');
+    expect(withoutSiteName('Remera blanca - Mi Marca', tienda, 'Mi Marca')).toBe('Remera blanca');
+    expect(withoutSiteName('Tiendita', tienda)).toBeUndefined();
+    expect(withoutSiteName('Remera - blanca', tienda)).toBe('Remera - blanca');
   });
 });

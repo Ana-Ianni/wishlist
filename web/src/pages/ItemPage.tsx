@@ -88,6 +88,8 @@ export function ItemPage() {
                     body: {
                       url: values.url,
                       title: values.title,
+                      price: values.price,
+                      currency: values.currency,
                       note: values.note,
                       sectionId: values.sectionId,
                       fields: values.fields,

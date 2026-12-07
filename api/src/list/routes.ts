@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Prisma, type Item, type ItemClaim, type ItemFieldValue, type PrismaClient, type Section, type SectionField, type ShareLink, type User } from '@prisma/client';
 import { z } from 'zod';
 import { firstIssue } from '../auth/validation.js';
-import { fetchMetadata as readMetadata, parseProductUrl, storeFromUrl, type MetadataSource } from './metadata.js';
+import { fetchMetadata as readMetadata, parseProductUrl, storeFromUrl, toPrice, type MetadataSource } from './metadata.js';
 import { isMercadoLibreUrl } from '../integrations/mercadolibre.js';
 
 // Mi lista: secciones y productos del dueño. Todas las rutas son solo del dueño de la lista.
@@ -74,8 +74,9 @@ const priceSchema = z
   .union([z.number(), z.string().trim()])
   .transform((v, ctx) => {
     if (v === '') return null;
-    const n = typeof v === 'number' ? v : Number(v.replace(/\./g, '').replace(',', '.'));
-    if (!Number.isFinite(n) || n < 0 || n >= 1e10) {
+    // "24900", "24.900", "129,99" o "129.99" (dos decimales con punto, como en dólares).
+    const n = typeof v === 'number' ? v : /^[\d.,\s]+$/.test(v) ? toPrice(v) : undefined;
+    if (n === undefined || !Number.isFinite(n) || n < 0 || n >= 1e10) {
       ctx.addIssue({ code: 'custom', message: 'Escribí el precio solo con números.' });
       return z.NEVER;
     }
@@ -329,10 +330,12 @@ export async function listRoutes(app: FastifyInstance) {
     return reply.code(201).send({ item: publicItem(item) });
   });
 
-  // Editar: link, nombre, sección y nota. Si cambia el link, el precio, la tienda y la imagen
-  // se vuelven a leer desde la página ("El precio se actualiza desde el link").
+  // Editar: link, nombre, precio, sección y nota. Si cambia el link, la tienda y la imagen se vuelven
+  // a leer desde la página, y el precio también si la página lo trae; si no, queda el que se escribió.
   app.patch<{ Params: { id: string } }>('/items/:id', async (req, reply) => {
-    const parsed = itemSchema.pick({ url: true, title: true, note: true, sectionId: true, fields: true }).safeParse(req.body);
+    const parsed = itemSchema
+      .pick({ url: true, title: true, price: true, currency: true, note: true, sectionId: true, fields: true })
+      .safeParse(req.body);
     if (!parsed.success) return reply.code(400).send(firstIssue(parsed.error));
     const userId = me(req).id;
     const data = parsed.data;
@@ -350,13 +353,14 @@ export async function listRoutes(app: FastifyInstance) {
       note: data.note ?? null,
       section: sectionId ? { connect: { id: sectionId } } : { disconnect: true },
     };
+    if (data.price !== undefined) update.price = data.price;
+    if (data.currency !== undefined) update.currency = data.currency;
     if (url.toString() !== current.url) {
       const metadata = await fetchMetadata(url);
       Object.assign(update, {
         url: url.toString(),
         store: metadata.store,
-        price: metadata.price ?? null,
-        currency: metadata.currency ?? 'ARS',
+        ...(metadata.price !== undefined && { price: metadata.price, currency: metadata.currency ?? 'ARS' }),
         imageUrl: metadata.imageUrl ?? null,
       });
     }

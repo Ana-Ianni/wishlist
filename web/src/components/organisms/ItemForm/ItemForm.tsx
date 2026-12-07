@@ -33,6 +33,13 @@ interface Props {
 }
 
 const NEW_SECTION = '__nueva';
+
+// Monedas para cargar el precio a mano. Si la tienda trae otra, se suma a la lista.
+const CURRENCIES = [
+  { value: 'ARS', label: '$ Pesos' },
+  { value: 'USD', label: 'US$ Dólares' },
+  { value: 'EUR', label: '€ Euros' },
+];
 const NO_SECTION = '';
 
 function isFailure(value: unknown): value is AuthFailure {
@@ -49,7 +56,8 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
   const [lookedUpUrl, setLookedUpUrl] = useState<string>();
   const [manual, setManual] = useState(!isAdd);
   const [title, setTitle] = useState(item?.title ?? '');
-  const [price, setPrice] = useState('');
+  const [price, setPrice] = useState(item?.price == null ? '' : String(item.price));
+  const [currency, setCurrency] = useState(item?.currency ?? 'ARS');
   const [sectionId, setSectionId] = useState<string>(item ? item.sectionId ?? NO_SECTION : defaultSectionId ?? initialSections[0]?.id ?? NO_SECTION);
   const [newSection, setNewSection] = useState(false);
   const [newSectionName, setNewSectionName] = useState('');
@@ -84,10 +92,12 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
     if (result.title) {
       setTitle(result.title);
       setPrice(result.price === undefined ? '' : String(result.price));
+      setCurrency(result.currency ?? 'ARS');
       setManual(false);
     } else {
       setTitle(result.suggestedTitle ?? '');
       setPrice('');
+      setCurrency(result.currency ?? 'ARS');
       setManual(true);
       setNotice(
         result.suggestedTitle
@@ -128,12 +138,12 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
       note,
       sectionId: sectionId || null,
       fields: Object.fromEntries(sectionFields.map((f) => [f.id, fieldValues[f.id] ?? ''])),
+      price: price.trim() === '' ? null : price.trim(),
+      currency,
     };
     if (isAdd) {
       Object.assign(values, {
         store: found?.store ?? null,
-        price: price.trim() === '' ? null : price.trim(),
-        currency: found?.currency,
         imageUrl: found?.imageUrl ?? null,
       });
     }
@@ -178,7 +188,7 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
             void lookup(pasted);
           }
         }}
-        helper={isAdd ? 'Copialo de la tienda y pegalo acá. Traemos el nombre y el precio.' : 'El precio se actualiza desde el link.'}
+        helper={isAdd ? 'Copialo de la tienda y pegalo acá. Traemos el nombre y el precio.' : 'Si la tienda publica el precio, se actualiza desde el link.'}
         error={errorFor('url')}
       />
 
@@ -209,9 +219,11 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
             if (isFailure(result)) setFailure(result);
             else {
               setSaved(result.item);
+              setPrice(result.item.price == null ? '' : String(result.item.price));
+              setCurrency(result.item.currency ?? 'ARS');
               const differs = result.title && result.title.trim() !== title.trim();
               setStoreTitle(differs ? result.title : undefined);
-              setNotice('Listo: actualizamos precio e imagen desde el link.');
+              setNotice('Listo: actualizamos lo que publica la tienda.');
             }
           }}
         >
@@ -273,19 +285,35 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
             onChange={(e) => setTitle(e.target.value)}
             error={errorFor('title')}
           />
-          {isAdd && (
-            <Field
-              label="Precio (opcional)"
-              name="price"
-              inputMode="decimal"
-              placeholder="Ej.: 24900"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              helper="En pesos, solo números."
-              error={errorFor('price')}
-            />
-          )}
         </>
+      )}
+
+      {showPreview && found?.price === undefined && (
+        <div className="ws-notice">La tienda no publica el precio en la página. Si querés, cargalo a mano.</div>
+      )}
+
+      {(manual || (showPreview && found?.price === undefined)) && (
+        <div className="ws-pricerow">
+          <Field
+            label="Precio (opcional)"
+            name="price"
+            inputMode="decimal"
+            placeholder={currency === 'ARS' ? 'Ej.: 24900' : 'Ej.: 129,99'}
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            helper="Solo números."
+            error={errorFor('price')}
+          />
+          <SelectField
+            label="Moneda"
+            name="currency"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+            options={
+              CURRENCIES.some((c) => c.value === currency) ? CURRENCIES : [...CURRENCIES, { value: currency, label: currency }]
+            }
+          />
+        </div>
       )}
 
       <SelectField

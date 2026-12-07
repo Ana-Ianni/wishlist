@@ -214,7 +214,7 @@ function clean(text: unknown, max: number): string | undefined {
   return value ? value.slice(0, max) : undefined;
 }
 
-function toPrice(value: unknown): number | undefined {
+export function toPrice(value: unknown): number | undefined {
   if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : undefined;
   if (typeof value !== 'string') return undefined;
   // "24900", "24900.00", "24.900,50" o "24,900.50".
@@ -340,6 +340,34 @@ export function tidyTitle(title: string | undefined): string | undefined {
   return lower.charAt(0).toLocaleUpperCase('es-AR') + lower.slice(1);
 }
 
+const brandKey = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/^www\./, '')
+    .replace(/(\.[a-z]{2,3})+$/, '')
+    .replace(/[^a-z0-9]/g, '');
+
+// Saca el nombre de la tienda de un título: "Amazon.com: Botas SOREL : Ropa" → "Botas SOREL",
+// "Remera | Tienda" → "Remera". Si el título es solo el nombre de la tienda ("Amazon"), no sirve.
+export function withoutSiteName(title: string | undefined, url: URL, site?: string): string | undefined {
+  if (!title) return undefined;
+  const brands = new Set([brandKey(storeFromUrl(url))]);
+  if (site) brands.add(brandKey(site));
+  brands.delete('');
+  const isBrand = (text: string) => brands.has(brandKey(text.trim()));
+  if (isBrand(title)) return undefined;
+  const prefix = title.match(/^([^:|–—]{2,40}?)\s*[:|–—]\s+(.+)$/);
+  if (prefix && isBrand(prefix[1]!)) {
+    // Amazon agrega la categoría al final: "Amazon.com: {nombre} : {categoría}".
+    const rest = prefix[2]!;
+    const cut = rest.lastIndexOf(' : ');
+    return cut > 0 ? rest.slice(0, cut).trim() : rest.trim();
+  }
+  const suffix = title.match(/^(.+?)\s+[:|–—-]\s+([^:|–—-]{2,40})$/);
+  if (suffix && isBrand(suffix[2]!)) return suffix[1]!.trim();
+  return title;
+}
+
 export function parseMetadata(html: string, url: URL): ProductMetadata {
   const meta = metaTags(html);
   const canonical = [
@@ -351,11 +379,17 @@ export function parseMetadata(html: string, url: URL): ProductMetadata {
   const offersRaw = product?.offers;
   const offers = (Array.isArray(offersRaw) ? offersRaw[0] : offersRaw) as Json | undefined;
 
-  const title =
-    clean(product?.name, 200) ??
-    clean(meta.get('og:title'), 200) ??
-    clean(meta.get('twitter:title'), 200) ??
-    clean(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1], 200);
+  const site = clean(meta.get('og:site_name') ?? meta.get('og:sitename'), 100);
+  const title = [
+    product?.name,
+    meta.get('og:title'),
+    meta.get('twitter:title'),
+    meta.get('title'),
+    html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1],
+  ]
+    .map((value) => withoutSiteName(clean(value, 300), url, site))
+    .find((value) => value !== undefined)
+    ?.slice(0, 200);
   const price =
     toPrice(offers?.price) ??
     toPrice(offers?.lowPrice) ??
