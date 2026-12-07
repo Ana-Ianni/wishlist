@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import type { Item, ItemClaim, Prisma, PrismaClient, Section, ShareLink, User } from '@prisma/client';
+import { Prisma, type Item, type ItemClaim, type ItemFieldValue, type PrismaClient, type Section, type SectionField, type ShareLink, type User } from '@prisma/client';
 import { z } from 'zod';
 import { firstIssue } from '../auth/validation.js';
 import { fetchMetadata as readMetadata, parseProductUrl, storeFromUrl, type MetadataSource } from './metadata.js';
@@ -19,6 +19,56 @@ const sectionNameSchema = z
   .trim()
   .min(1, 'Escribí un nombre para la sección.')
   .max(40, 'El nombre puede tener hasta 40 caracteres.');
+
+// Campos propios de una sección (ej.: "Talle" en Ropa): solo texto corto.
+export const FIELD_LIMIT = 8;
+const nameKeyOf = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-AR');
+const cleanName = (name: string) => name.trim().replace(/\s+/g, ' ');
+
+export const sectionUpdateSchema = z
+  .object({
+    name: sectionNameSchema,
+    fields: z
+      .array(
+        z.object({
+          id: z.string().min(1).optional(),
+          name: z
+            .string()
+            .trim()
+            .min(1, 'Escribí el nombre del campo o sacalo.')
+            .max(30, 'El nombre del campo puede tener hasta 30 caracteres.'),
+        }),
+      )
+      .max(FIELD_LIMIT, `Podés tener hasta ${FIELD_LIMIT} campos por sección.`),
+  })
+  .superRefine((value, ctx) => {
+    const seen = new Set<string>();
+    value.fields.forEach((field, index) => {
+      const key = nameKeyOf(field.name);
+      if (seen.has(key)) {
+        ctx.addIssue({ code: 'custom', path: ['fields', index, 'name'], message: `Ya hay un campo “${cleanName(field.name)}”.` });
+      }
+      seen.add(key);
+    });
+  });
+
+// Error de validación de la sección: los campos se señalan como "field-<índice>".
+function sectionIssue(error: z.ZodError) {
+  const issue = error.issues[0];
+  const [first, index] = issue?.path ?? [];
+  if (first === 'fields' && typeof index === 'number') return { message: issue!.message, field: `field-${index}` };
+  return firstIssue(error);
+}
+
+const fieldValuesSchema = z.record(z.string(), z.string().max(60, 'Cada dato puede tener hasta 60 caracteres.')).optional();
+
+// Valores de campos que se guardan: solo de campos de la sección del producto y sin vacíos.
+export function fieldValuesFor(allowed: { id: string }[], input: Record<string, string> | undefined) {
+  const ids = new Set(allowed.map((f) => f.id));
+  return Object.entries(input ?? {})
+    .map(([fieldId, value]) => ({ fieldId, value: cleanName(value) }))
+    .filter((v) => ids.has(v.fieldId) && v.value !== '');
+}
 
 const priceSchema = z
   .union([z.number(), z.string().trim()])
@@ -60,6 +110,7 @@ const itemSchema = z.object({
     .nullable()
     .optional(),
   sectionId: z.string().min(1).nullable().optional(),
+  fields: fieldValuesSchema,
 });
 
 type ClaimWithLink = ItemClaim & { link: ShareLink | null };
@@ -72,7 +123,7 @@ export function ownerView(claim: ClaimWithLink | null): { taken: boolean; gifted
   return { taken: visible, gifted: visible && (claim.via === 'link' || claim.status === 'gifted') };
 }
 
-function publicItem(item: Item & { claim: ClaimWithLink | null }) {
+function publicItem(item: Item & { claim: ClaimWithLink | null; fields: ItemFieldValue[] }) {
   return {
     id: item.id,
     url: item.url,
@@ -83,30 +134,39 @@ function publicItem(item: Item & { claim: ClaimWithLink | null }) {
     note: item.note,
     imageUrl: item.imageUrl,
     sectionId: item.sectionId,
+    fields: item.fields.map((f) => ({ fieldId: f.fieldId, value: f.value })),
     createdAt: item.createdAt,
     ...ownerView(item.claim),
   };
 }
 
-function publicSection(section: Section) {
-  return { id: section.id, name: section.name };
+function publicSection(section: Section & { fields: SectionField[] }) {
+  return {
+    id: section.id,
+    name: section.name,
+    fields: [...section.fields].sort((a, b) => a.position - b.position).map((f) => ({ id: f.id, name: f.name })),
+  };
 }
 
-const withClaim = { claim: { include: { link: true } } } satisfies Prisma.ItemInclude;
+const withClaim = { claim: { include: { link: true } }, fields: true } satisfies Prisma.ItemInclude;
+const withFields = { fields: true } satisfies Prisma.SectionInclude;
 
 // Nombre repetido (sin distinguir mayúsculas) reutiliza la sección existente (SPEC § Secciones).
 export async function findOrCreateSection(db: PrismaClient, userId: string, rawName: string) {
   const name = rawName.trim().replace(/\s+/g, ' ');
   const nameKey = name.toLocaleLowerCase('es-AR');
   const existing = await db.section.findUnique({ where: { userId_nameKey: { userId, nameKey } } });
-  if (existing) return { section: existing, created: false };
+  if (existing) return { section: await db.section.findUniqueOrThrow({ where: { id: existing.id }, include: withFields }), created: false };
   const last = await db.section.findFirst({ where: { userId }, orderBy: { position: 'desc' } });
   try {
-    const section = await db.section.create({ data: { userId, name, nameKey, position: (last?.position ?? -1) + 1 } });
+    const section = await db.section.create({
+      data: { userId, name, nameKey, position: (last?.position ?? -1) + 1 },
+      include: withFields,
+    });
     return { section, created: true };
   } catch {
     // Dos pedidos a la vez con el mismo nombre: gana el primero.
-    const section = await db.section.findUniqueOrThrow({ where: { userId_nameKey: { userId, nameKey } } });
+    const section = await db.section.findUniqueOrThrow({ where: { userId_nameKey: { userId, nameKey } }, include: withFields });
     return { section, created: false };
   }
 }
@@ -125,20 +185,21 @@ export async function listRoutes(app: FastifyInstance) {
 
   const me = (req: FastifyRequest) => req.user as User;
 
-  async function ownSectionId(userId: string, sectionId: string | null | undefined, reply: FastifyReply) {
+  // Sección elegida para un producto, con sus campos. null = sin sección; undefined = no es del usuario.
+  async function ownSection(userId: string, sectionId: string | null | undefined, reply: FastifyReply) {
     if (!sectionId) return null;
-    const section = await db.section.findFirst({ where: { id: sectionId, userId } });
+    const section = await db.section.findFirst({ where: { id: sectionId, userId }, include: withFields });
     if (!section) {
       reply.code(400).send({ message: 'Esa sección ya no existe. Elegí otra.', field: 'sectionId' });
       return undefined;
     }
-    return section.id;
+    return section;
   }
 
   app.get('/', async (req) => {
     const userId = me(req).id;
     const [sections, items] = await Promise.all([
-      db.section.findMany({ where: { userId }, orderBy: { position: 'asc' } }),
+      db.section.findMany({ where: { userId }, orderBy: { position: 'asc' }, include: withFields }),
       db.item.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, include: withClaim }),
     ]);
     return { sections: sections.map(publicSection), items: items.map(publicItem) };
@@ -149,6 +210,77 @@ export async function listRoutes(app: FastifyInstance) {
     if (!parsed.success) return reply.code(400).send(firstIssue(parsed.error));
     const { section, created } = await findOrCreateSection(db, me(req).id, parsed.data.name);
     return reply.code(created ? 201 : 200).send({ section: publicSection(section), created });
+  });
+
+  // Editar sección: nombre y campos propios. Cuenta cuántos productos tienen cargado cada campo,
+  // para avisar antes de borrar uno.
+  app.get<{ Params: { id: string } }>('/sections/:id', async (req, reply) => {
+    const section = await db.section.findFirst({ where: { id: req.params.id, userId: me(req).id }, include: withFields });
+    if (!section) return reply.code(404).send({ message: 'Esa sección ya no existe.' });
+    const counts = await db.itemFieldValue.groupBy({
+      by: ['fieldId'],
+      where: { fieldId: { in: section.fields.map((f) => f.id) } },
+      _count: { _all: true },
+    });
+    const usage = Object.fromEntries(counts.map((c) => [c.fieldId, c._count._all]));
+    const items = await db.item.count({ where: { sectionId: section.id } });
+    return { section: publicSection(section), usage, items };
+  });
+
+  // Guarda el nombre y la lista completa de campos: los que faltan se borran con sus valores.
+  app.patch<{ Params: { id: string } }>('/sections/:id', async (req, reply) => {
+    const parsed = sectionUpdateSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send(sectionIssue(parsed.error));
+    const userId = me(req).id;
+    const current = await db.section.findFirst({ where: { id: req.params.id, userId }, include: withFields });
+    if (!current) return reply.code(404).send({ message: 'Esa sección ya no existe.' });
+    const { name, fields } = parsed.data;
+    const byId = new Map(current.fields.map((f) => [f.id, f]));
+    const wanted = fields.map((f, position) => ({
+      id: f.id && byId.has(f.id) ? f.id : undefined,
+      name: cleanName(f.name),
+      nameKey: nameKeyOf(f.name),
+      position,
+    }));
+    const keptIds = new Set(wanted.flatMap((f) => (f.id ? [f.id] : [])));
+    const removed = current.fields.filter((f) => !keptIds.has(f.id)).map((f) => f.id);
+    const changed = wanted.filter((f) => {
+      const before = f.id ? byId.get(f.id) : undefined;
+      return before && (before.name !== f.name || before.position !== f.position);
+    });
+    // Si un campo toma el nombre de otro que sigue (intercambio), primero van claves provisorias.
+    const keysInUse = new Set(current.fields.filter((f) => keptIds.has(f.id)).map((f) => f.nameKey));
+    const swap = changed.some((f) => f.nameKey !== byId.get(f.id!)!.nameKey && keysInUse.has(f.nameKey));
+    const sectionName = cleanName(name);
+    const writes: Prisma.PrismaPromise<unknown>[] = [];
+    if (sectionName !== current.name) {
+      writes.push(db.section.update({ where: { id: current.id }, data: { name: sectionName, nameKey: nameKeyOf(name) } }));
+    }
+    if (removed.length > 0) writes.push(db.sectionField.deleteMany({ where: { id: { in: removed } } }));
+    if (swap) {
+      for (const f of changed) writes.push(db.sectionField.update({ where: { id: f.id }, data: { nameKey: `~${f.id}` } }));
+    }
+    for (const f of changed) {
+      writes.push(db.sectionField.update({ where: { id: f.id }, data: { name: f.name, nameKey: f.nameKey, position: f.position } }));
+    }
+    const created = wanted.filter((f) => !f.id);
+    if (created.length > 0) {
+      writes.push(
+        db.sectionField.createMany({
+          data: created.map((f) => ({ sectionId: current.id, name: f.name, nameKey: f.nameKey, position: f.position })),
+        }),
+      );
+    }
+    try {
+      if (writes.length > 0) await db.$transaction(writes);
+      const section = await db.section.findUniqueOrThrow({ where: { id: current.id }, include: withFields });
+      return { section: publicSection(section) };
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        return reply.code(409).send({ message: 'Ya tenés otra sección con ese nombre.', field: 'name' });
+      }
+      throw err;
+    }
   });
 
   // Trae los datos de la página del producto para completar el formulario.
@@ -174,8 +306,10 @@ export async function listRoutes(app: FastifyInstance) {
     if (!parsed.success) return reply.code(400).send(firstIssue(parsed.error));
     const userId = me(req).id;
     const data = parsed.data;
-    const sectionId = await ownSectionId(userId, data.sectionId, reply);
-    if (sectionId === undefined) return reply;
+    const section = await ownSection(userId, data.sectionId, reply);
+    if (section === undefined) return reply;
+    const sectionId = section?.id ?? null;
+    const allowed = section?.fields ?? [];
     const url = parseProductUrl(data.url)!;
     const item = await db.item.create({
       data: {
@@ -188,6 +322,7 @@ export async function listRoutes(app: FastifyInstance) {
         currency: data.currency ?? 'ARS',
         note: data.note ?? null,
         imageUrl: data.imageUrl ?? null,
+        fields: { create: fieldValuesFor(allowed, data.fields) },
       },
       include: withClaim,
     });
@@ -197,14 +332,17 @@ export async function listRoutes(app: FastifyInstance) {
   // Editar: link, nombre, sección y nota. Si cambia el link, el precio, la tienda y la imagen
   // se vuelven a leer desde la página ("El precio se actualiza desde el link").
   app.patch<{ Params: { id: string } }>('/items/:id', async (req, reply) => {
-    const parsed = itemSchema.pick({ url: true, title: true, note: true, sectionId: true }).safeParse(req.body);
+    const parsed = itemSchema.pick({ url: true, title: true, note: true, sectionId: true, fields: true }).safeParse(req.body);
     if (!parsed.success) return reply.code(400).send(firstIssue(parsed.error));
     const userId = me(req).id;
-    const current = await db.item.findFirst({ where: { id: req.params.id, userId } });
-    if (!current) return reply.code(404).send({ message: 'Ese producto ya no está en tu lista.' });
     const data = parsed.data;
-    const sectionId = await ownSectionId(userId, data.sectionId, reply);
-    if (sectionId === undefined) return reply;
+    const [current, section] = await Promise.all([
+      db.item.findFirst({ where: { id: req.params.id, userId } }),
+      ownSection(userId, data.sectionId, reply),
+    ]);
+    if (section === undefined) return reply;
+    if (!current) return reply.code(404).send({ message: 'Ese producto ya no está en tu lista.' });
+    const sectionId = section?.id ?? null;
 
     const url = parseProductUrl(data.url)!;
     const update: Prisma.ItemUpdateInput = {
@@ -222,7 +360,20 @@ export async function listRoutes(app: FastifyInstance) {
         imageUrl: metadata.imageUrl ?? null,
       });
     }
-    const item = await db.item.update({ where: { id: current.id }, data: update, include: withClaim });
+    // Valores de campos: se reemplazan; si cambió de sección, quedan solo los de la sección nueva.
+    const allowed = section?.fields ?? [];
+    const [, , item] = await db.$transaction([
+      db.itemFieldValue.deleteMany({
+        where:
+          data.fields === undefined
+            ? { itemId: current.id, fieldId: { notIn: allowed.map((f) => f.id) } }
+            : { itemId: current.id },
+      }),
+      db.itemFieldValue.createMany({
+        data: data.fields === undefined ? [] : fieldValuesFor(allowed, data.fields).map((v) => ({ ...v, itemId: current.id })),
+      }),
+      db.item.update({ where: { id: current.id }, data: update, include: withClaim }),
+    ]);
     return { item: publicItem(item) };
   });
 

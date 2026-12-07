@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ItemClaim, ShareLink } from '@prisma/client';
 import { fetchMetadata, isPublicAddress, parseMetadata, parseProductUrl, tidyTitle, titleFromSlug } from '../src/list/metadata.js';
-import { ownerView } from '../src/list/routes.js';
+import { FIELD_LIMIT, fieldValuesFor, ownerView, sectionUpdateSchema } from '../src/list/routes.js';
 
 describe('parseProductUrl', () => {
   it('acepta http y https en puertos normales', () => {
@@ -116,5 +116,28 @@ describe('tidyTitle', () => {
   });
   it('respeta los títulos que ya tienen minúsculas', () => {
     expect(tidyTitle('Auriculares JBL Tune 520BT')).toBe('Auriculares JBL Tune 520BT');
+  });
+});
+
+describe('campos por sección', () => {
+  it('acepta nombres distintos y rechaza repetidos sin importar mayúsculas', () => {
+    expect(sectionUpdateSchema.safeParse({ name: 'Ropa', fields: [{ name: 'Talle' }, { name: 'Color' }] }).success).toBe(true);
+    const repeated = sectionUpdateSchema.safeParse({ name: 'Ropa', fields: [{ name: 'Talle' }, { name: ' talle ' }] });
+    expect(repeated.success).toBe(false);
+    expect(repeated.error?.issues[0]?.path).toEqual(['fields', 1, 'name']);
+  });
+
+  it('no deja campos vacíos ni más del límite', () => {
+    expect(sectionUpdateSchema.safeParse({ name: 'Ropa', fields: [{ name: '  ' }] }).success).toBe(false);
+    const many = Array.from({ length: FIELD_LIMIT + 1 }, (_, i) => ({ name: `Campo ${i}` }));
+    expect(sectionUpdateSchema.safeParse({ name: 'Ropa', fields: many }).success).toBe(false);
+  });
+
+  it('guarda solo valores de campos de la sección y sin vacíos', () => {
+    expect(fieldValuesFor([{ id: 'talle' }, { id: 'color' }], { talle: ' 38 ', color: '', otro: 'x' })).toEqual([
+      { fieldId: 'talle', value: '38' },
+    ]);
+    expect(fieldValuesFor([], { talle: '38' })).toEqual([]);
+    expect(fieldValuesFor([{ id: 'talle' }], undefined)).toEqual([]);
   });
 });

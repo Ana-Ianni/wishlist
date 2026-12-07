@@ -85,7 +85,13 @@ export function ItemPage() {
                 else
                   await api(`/list/items/${id}`, {
                     method: 'PATCH',
-                    body: { url: values.url, title: values.title, note: values.note, sectionId: values.sectionId },
+                    body: {
+                      url: values.url,
+                      title: values.title,
+                      note: values.note,
+                      sectionId: values.sectionId,
+                      fields: values.fields,
+                    },
                   });
                 toList(values.sectionId);
               } catch (err) {

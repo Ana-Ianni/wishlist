@@ -37,14 +37,15 @@ export function MyListPage() {
     if (!data) return [];
     const bySection = data.sections
       .filter((s) => selected === null || s.id === selected)
-      .map((s) => ({ id: s.id, title: s.name, items: data.items.filter((i) => i.sectionId === s.id) }));
+      .map((s) => ({ id: s.id, title: s.name, section: s as Section | undefined, items: data.items.filter((i) => i.sectionId === s.id) }));
     const loose = data.items.filter((i) => i.sectionId === null);
-    if (selected === null && loose.length > 0) bySection.push({ id: 'sin-seccion', title: 'Sin sección', items: loose });
+    if (selected === null && loose.length > 0) bySection.push({ id: 'sin-seccion', title: 'Sin sección', section: undefined, items: loose });
     // En "Todo" se ocultan las secciones vacías; elegida a mano, se muestra aunque esté vacía.
     return selected === null ? bySection.filter((g) => g.items.length > 0) : bySection;
   }, [data, selected]);
 
   const select = (id: string | null) => setParams(id ? { seccion: id } : {}, { replace: true });
+  const editSection = (id: string) => navigate(`/seccion/${id}`);
   const add = () => navigate(selected ? `/agregar?seccion=${selected}` : '/agregar');
 
   async function createSection(name: string) {
@@ -105,14 +106,30 @@ export function MyListPage() {
           ) : groups.length === 0 || groups.every((g) => g.items.length === 0) ? (
             <div className="ws-empty">
               <span>Esta sección todavía está vacía. Tocá “Agregar” para sumar un producto.</span>
+              {selected && (
+                <div>
+                  <Button icon="edit" onClick={() => editSection(selected)}>
+                    Editar sección y sus campos
+                  </Button>
+                </div>
+              )}
             </div>
           ) : (
             groups.map((group) => (
               <section key={group.id} className="ws-screen__pad ws-group" aria-labelledby={`grupo-${group.id}`}>
-                <SectionHeader id={`grupo-${group.id}`} title={group.title} count={group.items.length} />
+                <SectionHeader
+                  id={`grupo-${group.id}`}
+                  title={group.title}
+                  count={group.items.length}
+                  action={
+                    group.section && (
+                      <IconButton icon="edit" label={`Editar la sección ${group.title}`} onClick={() => editSection(group.id)} />
+                    )
+                  }
+                />
                 <div className="ws-items">
                   {group.items.map((item) => (
-                    <ProductCard key={item.id} item={item} onOpen={() => navigate(`/producto/${item.id}`)} />
+                    <ProductCard key={item.id} item={item} section={group.section} onOpen={() => navigate(`/producto/${item.id}`)} />
                   ))}
                 </div>
               </section>

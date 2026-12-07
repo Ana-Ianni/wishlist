@@ -13,6 +13,8 @@ export interface ItemValues {
   imageUrl?: string | null;
   note: string;
   sectionId: string | null;
+  // Valores de los campos de la sección elegida, por id de campo.
+  fields: Record<string, string>;
 }
 
 interface Props {
@@ -51,6 +53,10 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
   const [newSection, setNewSection] = useState(false);
   const [newSectionName, setNewSectionName] = useState('');
   const [note, setNote] = useState(item?.note ?? '');
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries((item?.fields ?? []).map((f) => [f.fieldId, f.value])),
+  );
+  const sectionFields = newSection ? [] : sections.find((s) => s.id === sectionId)?.fields ?? [];
   const [failure, setFailure] = useState<AuthFailure>();
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState<'lookup' | 'save' | 'section' | 'delete' | 'refresh'>();
@@ -119,6 +125,7 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
       title: title.trim(),
       note,
       sectionId: sectionId || null,
+      fields: Object.fromEntries(sectionFields.map((f) => [f.id, fieldValues[f.id] ?? ''])),
     };
     if (isAdd) {
       Object.assign(values, {
@@ -295,13 +302,29 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
         </div>
       )}
 
+      {sectionFields.map((f) => (
+        <Field
+          key={f.id}
+          label={`${f.name} (opcional)`}
+          name={`campo-${f.id}`}
+          maxLength={60}
+          autoComplete="off"
+          value={fieldValues[f.id] ?? ''}
+          onChange={(e) => setFieldValues((v) => ({ ...v, [f.id]: e.target.value }))}
+        />
+      ))}
+
       <Field
         label="Nota (opcional)"
         name="note"
         maxLength={140}
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        helper="Pensada para talle, color o modelo. Evitá datos personales."
+        helper={
+          sectionFields.length > 0
+            ? 'Para lo puntual de este producto. Evitá datos personales.'
+            : 'Pensada para talle, color o modelo. Evitá datos personales.'
+        }
         error={errorFor('note')}
       />
 

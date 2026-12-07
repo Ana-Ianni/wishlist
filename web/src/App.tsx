@@ -6,6 +6,7 @@ import { ChooseHandlePage } from './pages/ChooseHandlePage';
 import { FriendsPage, NoticesPage, ProfilePage } from './pages/TabPages';
 import { MyListPage } from './pages/MyListPage';
 import { ItemPage } from './pages/ItemPage';
+import { SectionPage } from './pages/SectionPage';
 
 function RequireAccount({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -27,6 +28,7 @@ export function App() {
             <Route path="/" element={<RequireAccount><MyListPage /></RequireAccount>} />
             <Route path="/agregar" element={<RequireAccount><ItemPage /></RequireAccount>} />
             <Route path="/producto/:id" element={<RequireAccount><ItemPage /></RequireAccount>} />
+            <Route path="/seccion/:id" element={<RequireAccount><SectionPage /></RequireAccount>} />
             <Route path="/amigos" element={<RequireAccount><FriendsPage /></RequireAccount>} />
             <Route path="/avisos" element={<RequireAccount><NoticesPage /></RequireAccount>} />
             <Route path="/perfil" element={<RequireAccount><ProfilePage /></RequireAccount>} />

@@ -430,3 +430,67 @@ a.ws-skip {
 a.ws-btn {
   text-decoration: none;
 }
+
+/* Editar sección: título de grupo con acción, campos propios y sus valores en la card. */
+.ws-grouphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.ws-card__fields {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.ws-sectionform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-bottom: var(--space-24);
+}
+
+.ws-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ws-fieldset__title {
+  padding: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ws-fieldset .ws-helper {
+  margin: 0;
+}
+
+.ws-fieldrow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ws-fieldrow__main {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-8);
+}
+
+.ws-fieldrow__main > .ws-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-fieldset > .ws-btn--dashed {
+  align-self: flex-start;
+}

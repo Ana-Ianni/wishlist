@@ -5,6 +5,7 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 ## Pantallas (prototipo)
 1. **Mi lista**: secciones como pills (Todo + secciones + "+ Sección" que crea una al instante), cards agrupadas por sección, botón Agregar, ícono de compartir. Tocar una card abre Editar.
 2. **Agregar producto**: pegar link → se traen nombre/tienda/precio ("Datos encontrados"; alternativa de carga manual) → Sección (dropdown + "Nueva sección") → Nota opcional (talle, color; sin datos personales).
+2b. **Editar sección** (lápiz junto al título del grupo): nombre y campos propios de la sección, con "Agregar campo" y X por campo (confirmación inline si hay productos con ese dato).
 2c. **Editar producto**: link, nombre, sección, nota, Eliminar con confirmación inline. Si el producto ya fue tomado, aviso de que cambiarlo no notifica a quien lo tomó.
 3. **Link temporal**: ocasión, fecha de vencimiento elegida en calendario (mañana a 90 días), qué secciones se comparten, mostrar notas sí/no, links activos con Anular. Crear → copiar / ver como lo ve otra persona. Botones de demo "Simular vencimiento" (solo prototipo).
 4. **Vista pública del link**: solo lectura, sin cuenta; para "Lo voy a comprar" hace falta cuenta.
@@ -25,12 +26,14 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 - **Secciones**: el dueño crea secciones libres (Ropa, Hogar, Hobby…); nombre repetido (sin distinguir mayúsculas) reutiliza la existente. En un link se elige qué secciones se muestran.
 - **Perfil**: nada obligatorio; visible solo para amigos, nunca en links temporales. El cumpleaños exporta quien lo mira (para recordar el de su amigo).
 - **Notas por producto**: texto corto pensado para talle/color/modelo.
+- **Campos por sección**: el dueño puede sumar a cada sección campos propios de texto corto (ej.: "Talle" en Ropa; hasta 8, sin nombres repetidos). Aparecen como opcionales al agregar o editar un producto de esa sección, además de la nota. Los valores se ven donde se ve el producto: amigos y links temporales, siempre (no dependen de "mostrar notas"). Sacar un campo borra sus valores, con aviso de cuántos productos lo tenían. Si un producto cambia de sección, pierde los valores de los campos de la anterior.
 
 ## Modelo de datos (propuesta)
 - `User(id, handle unique, display_name, birthday_day, birthday_month, created_at)`
 - `ProfileField(id, user_id, label, value, position)`
 - `Friendship(id, requester_id, addressee_id, status[pending|accepted|rejected], created_at)`
 - `Section(id, user_id, name, position)`
+- `SectionField(id, section_id, name, position)` + `ItemFieldValue(item_id, field_id, value)`
 - `Item(id, user_id, section_id, url, title, store, price, note, image_url, created_at)`
 - `ItemClaim(id, item_id, claimer_id, via[friend|link], status[reserved|gifted], link_id nullable, created_at)` — nunca se expone `claimer_id` al dueño.
 - `ShareLink(id, user_id, occasion, token, expires_at, show_notes, status[active|expired|annulled|completed], created_at)` + `ShareLinkSection(link_id, section_id)`

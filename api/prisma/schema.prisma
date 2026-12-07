@@ -90,9 +90,38 @@ model Section {
   user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   items    Item[]
   links    ShareLinkSection[]
+  fields   SectionField[]
 
   @@unique([userId, nameKey])
   @@map("sections")
+}
+
+// Campos propios de una sección (ej.: "Talle" en Ropa). Cada producto de la sección completa
+// el valor si quiere. Se ven donde se ve el producto: amigos y links temporales.
+model SectionField {
+  id        String           @id @default(cuid())
+  sectionId String           @map("section_id")
+  name      String
+  nameKey   String           @map("name_key")
+  position  Int
+  section   Section          @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  values    ItemFieldValue[]
+
+  @@unique([sectionId, nameKey])
+  @@map("section_fields")
+}
+
+// Valor de un campo de sección en un producto. Borrar el campo borra sus valores.
+model ItemFieldValue {
+  itemId  String       @map("item_id")
+  fieldId String       @map("field_id")
+  value   String
+  item    Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  field   SectionField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, fieldId])
+  @@index([fieldId])
+  @@map("item_field_values")
 }
 
 model Item {
@@ -110,6 +139,7 @@ model Item {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   section   Section?   @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   claim     ItemClaim?
+  fields    ItemFieldValue[]
 
   @@index([userId, sectionId])
   @@map("items")

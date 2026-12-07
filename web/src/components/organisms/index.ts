@@ -5,3 +5,4 @@ export { ProductCard } from './ProductCard/ProductCard';
 export { SectionPills } from './SectionPills/SectionPills';
 export { ItemForm, type ItemValues } from './ItemForm/ItemForm';
 export { IntegrationPanel, type IntegrationStatus } from './IntegrationPanel/IntegrationPanel';
+export { SectionForm, type SectionValues } from './SectionForm/SectionForm';

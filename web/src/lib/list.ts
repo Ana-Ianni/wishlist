@@ -1,6 +1,18 @@
+// Campo propio de una sección (ej.: "Talle" en Ropa). Solo texto corto.
+export interface SectionField {
+  id: string;
+  name: string;
+}
+
 export interface Section {
   id: string;
   name: string;
+  fields: SectionField[];
+}
+
+export interface FieldValue {
+  fieldId: string;
+  value: string;
 }
 
 export interface Item {
@@ -13,6 +25,8 @@ export interface Item {
   note: string | null;
   imageUrl: string | null;
   sectionId: string | null;
+  // Valores de los campos de su sección.
+  fields: FieldValue[];
   // Para el dueño: tomado/regalado sin saber por quién. Lo tomado desde un link activo no aparece.
   taken: boolean;
   gifted: boolean;
@@ -26,6 +40,15 @@ export interface Metadata {
   imageUrl?: string;
   // Propuesto desde el link cuando la tienda no deja leer la página.
   suggestedTitle?: string;
+}
+
+// "Talle: 38", en el orden de los campos de la sección.
+export function fieldLabels(section: Section | undefined, values: FieldValue[]): string[] {
+  if (!section) return [];
+  return section.fields.flatMap((f) => {
+    const value = values.find((v) => v.fieldId === f.id)?.value;
+    return value ? [`${f.name}: ${value}`] : [];
+  });
 }
 
 const amount = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
