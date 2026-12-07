@@ -887,3 +887,198 @@ a.ws-btn {
     transition: none;
   }
 }
+
+/* ── Amigos ─────────────────────────────────────────────── */
+.ws-friends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ws-friends__search {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.ws-friends__search .ws-search {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-12);
+}
+
+.ws-friends__result:empty {
+  display: none;
+}
+
+/* Fila de persona: inicial, @usuario y detalle; acciones a la derecha. */
+.ws-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ws-person--link:hover {
+  border-color: var(--edge);
+}
+
+.ws-person > .ws-icon {
+  color: var(--muted);
+}
+
+.ws-person .ws-avatar {
+  font-weight: 600;
+}
+
+.ws-person__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-person__handle {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-person__detail {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* Producto en la lista de un amigo: el nombre abre la tienda; abajo, estado y acción. */
+.ws-friendcard {
+  align-items: flex-start;
+}
+
+.ws-friendcard .ws-card__body {
+  gap: 2px;
+}
+
+.ws-friendcard__link {
+  color: var(--ink);
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ws-friendcard__link:hover {
+  text-decoration: underline;
+}
+
+.ws-friendcard .ws-card__meta,
+.ws-friendcard .ws-card__extra {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-friendcard__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.ws-friendcard__state .ws-btn--sm {
+  min-height: 40px;
+  padding: 0 var(--space-16);
+}
+
+/* Hoja inferior: tapa toda la pantalla; en pantallas anchas, centrada y angosta. */
+.ws-sheetlayer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.ws-sheet__subtitle {
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.ws-sheet__option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .ws-sheetlayer .ws-sheet {
+    left: 50%;
+    right: auto;
+    width: 480px;
+    transform: translateX(-50%);
+  }
+}
+
+.ws-toast--float {
+  width: min(360px, calc(100vw - 2 * var(--space-16)));
+}
+
+/* ── Avisos ─────────────────────────────────────────────── */
+.ws-notices {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ws-notice-row {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.ws-notice-row--new {
+  border-color: var(--accent-text);
+}
+
+.ws-notice-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ws-notice-row__text {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ws-notice-row__time {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ws-notice-row__action {
+  margin-top: var(--space-4);
+  align-self: flex-start;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ws-notice-row > .ws-avatar {
+  align-self: flex-start;
+  height: var(--size-touch);
+}

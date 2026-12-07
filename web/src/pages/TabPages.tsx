@@ -6,29 +6,7 @@ import { api } from '../lib/api';
 import { ScreenTemplate } from '../components/templates';
 import { useAuth } from '../auth/AuthContext';
 
-// Pantallas de pestaña. Su contenido llega en las etapas 2 a 5 (docs/SPEC.md § Orden de implementación).
-
-export function FriendsPage() {
-  return (
-    <ScreenTemplate appBar={<AppBar root title="Amigos" />}>
-      <div className="ws-empty">
-        <strong>Todavía no tenés amigos acá</strong>
-        <span>Buscalos por su @usuario y mandales una solicitud.</span>
-      </div>
-    </ScreenTemplate>
-  );
-}
-
-export function NoticesPage() {
-  return (
-    <ScreenTemplate appBar={<AppBar root title="Avisos" />}>
-      <div className="ws-empty">
-        <strong>No tenés avisos</strong>
-        <span>Acá te avisamos cuando alguien te regale algo, cuando un link esté por vencer y cuando acepten tu solicitud.</span>
-      </div>
-    </ScreenTemplate>
-  );
-}
+// Perfil. Su contenido llega en la etapa 5 (docs/SPEC.md § Orden de implementación).
 
 export function ProfilePage() {
   const { user, logout } = useAuth();

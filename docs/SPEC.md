@@ -17,8 +17,8 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 11. **Datos de un amigo**: cumpleaños + "Agregar al calendario" (descarga `.ics` con `RRULE:FREQ=YEARLY`) + sus datos completados.
 
 ## Reglas de negocio
-- **Perfiles privados**: solo se ve la lista de alguien tras amistad mutua (solicitud + aceptación). Buscando, solo se ve el @usuario.
-- **Estados de un ítem (desde la lista de un amigo)**: libre → *reservado* ("Lo voy a comprar"; otros lo ven "Tomado", sin saber quién) → *regalado* ("Ya lo compré"; el dueño recibe "Alguien te regaló X" y su ítem pasa a "Regalado"). "Solo lo reservo" no notifica.
+- **Perfiles privados**: solo se ve la lista de alguien tras amistad mutua (solicitud + aceptación). Buscando, solo se ve el @usuario, y solo con el @usuario exacto (no se listan parecidos). Una solicitud rechazada le sigue figurando "Enviada" a quien la mandó: no se entera del rechazo ni puede insistir. Si las dos personas se mandan solicitud, quedan amigas. Al aceptar, quien la mandó recibe "@x aceptó tu solicitud".
+- **Estados de un ítem (desde la lista de un amigo)**: libre → *reservado* ("Lo voy a comprar"; otros lo ven "Tomado", sin saber quién) → *regalado* ("Ya lo compré"; el dueño recibe "Alguien te regaló X" y su ítem pasa a "Regalado"). "Solo lo reservo" no notifica. Lo tomado por otra persona figura "Tomado" para el resto de los amigos, reservado o regalado, sin decir quién. Si dos amigos lo toman a la vez, gana el primero. Lo que alguien tomó desde un link temporal no se puede pasar a "Ya lo compré" desde la lista de amigos (avisaría al dueño).
 - **Link temporal** (solo lectura, no requiere cuenta para ver, sí para marcar):
   - Lo que se toma figura "Tomado" para los demás. **El dueño no recibe notificación y su lista no cambia mientras el link está activo.**
   - Al **vencer o anularse** el link, la lista del dueño se actualiza (los tomados pasan a "Regalado") y recibe un único aviso resumen si hubo al menos uno.

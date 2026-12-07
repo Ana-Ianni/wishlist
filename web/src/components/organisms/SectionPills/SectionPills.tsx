@@ -9,7 +9,8 @@ interface Props {
   selected: string | null;
   onSelect: (sectionId: string | null) => void;
   // La página crea la sección; devuelve el mensaje de error, o nada si salió bien.
-  onCreate: (name: string) => Promise<string | void>;
+  // Sin onCreate (la lista de un amigo) no aparece "+ Sección": solo filtra.
+  onCreate?: (name: string) => Promise<string | void>;
   // A la derecha de las pills, fijo aunque las pills se desplacen (el selector de vista).
   end?: ReactNode;
 }
@@ -22,6 +23,7 @@ export function SectionPills({ sections, selected, onSelect, onCreate, end }: Pr
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!onCreate) return;
     const name = String(new FormData(event.currentTarget).get('name') ?? '');
     setBusy(true);
     const failure = await onCreate(name);
@@ -45,10 +47,12 @@ export function SectionPills({ sections, selected, onSelect, onCreate, end }: Pr
               {s.name}
             </Pill>
           ))}
-          <Pill variant="add" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>
-            <Icon name="plus" size={16} />
-            Sección
-          </Pill>
+          {onCreate && (
+            <Pill variant="add" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>
+              <Icon name="plus" size={16} />
+              Sección
+            </Pill>
+          )}
         </div>
         {end}
       </div>

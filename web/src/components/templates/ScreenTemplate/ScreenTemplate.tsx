@@ -6,14 +6,13 @@ interface Props {
   children: ReactNode;
   footer?: ReactNode;
   tabs?: boolean;
-  unread?: number;
   // Acción flotante (FAB), sobre el contenido.
   overlay?: ReactNode;
 }
 
 // AppBar + cuerpo con scroll + footer fijo opcional + TabBar (solo pantallas de pestaña).
 // En pantallas anchas la TabBar pasa a ser un menú lateral (base.css).
-export function ScreenTemplate({ appBar, children, footer, tabs = true, unread, overlay }: Props) {
+export function ScreenTemplate({ appBar, children, footer, tabs = true, overlay }: Props) {
   // En el teléfono el título grande se achica al bajar (base.css). Con margen entre los dos
   // umbrales, para que no tiemble cuando el encabezado cambia de alto.
   const [scrolled, setScrolled] = useState(false);
@@ -36,7 +35,7 @@ export function ScreenTemplate({ appBar, children, footer, tabs = true, unread, 
       </main>
       {overlay && <div className="ws-overlay">{overlay}</div>}
       {footer && <div className="ws-footer">{footer}</div>}
-      {tabs && <TabBar unread={unread} />}
+      {tabs && <TabBar />}
     </div>
   );
 }

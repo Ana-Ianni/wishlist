@@ -8,3 +8,5 @@ export { IntegrationPanel, type IntegrationStatus } from './IntegrationPanel/Int
 export { SectionForm, type SectionValues } from './SectionForm/SectionForm';
 export { AppLoader } from './AppLoader/AppLoader';
 export { ListSkeleton, FormSkeleton } from './Skeleton/Skeleton';
+export { BottomSheet } from './BottomSheet/BottomSheet';
+export { FriendItemCard } from './FriendItemCard/FriendItemCard';
