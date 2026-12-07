@@ -828,6 +828,11 @@ a.ws-btn {
    Título grande (60px) al abrir; al bajar vuelve a 40px. El selector de vista y las pills
    bajan de tono para que el título mande. Desde 900px no cambia nada. */
 @media (max-width: 899px) {
+  /* Iconos centrados con el título: se mueven junto con él cuando se achica. */
+  .ws-appbar--root {
+    align-items: center;
+  }
+
   .ws-appbar--root h1 {
     font-size: 60px;
     line-height: 60px;
