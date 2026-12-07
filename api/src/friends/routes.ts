@@ -35,6 +35,12 @@ export function friendItemState(
   return claim.status === 'gifted' ? 'given' : 'mine';
 }
 
+// Solo se libera lo que reservaste vos desde la lista de amigos. "Ya lo compré" no se deshace:
+// el dueño ya recibió el aviso. Lo tomado desde un link se maneja en el link.
+export function canRelease(claim: Pick<ItemClaim, 'claimerId' | 'status' | 'via'> | null, viewerId: string) {
+  return Boolean(claim && claim.claimerId === viewerId && claim.via === 'friend' && claim.status === 'reserved');
+}
+
 const requestSchema = z.object({ handle: handleSchema });
 const claimSchema = z.object({ status: z.enum(['reserved', 'gifted']) });
 
@@ -252,4 +258,60 @@ export async function friendsRoutes(app: FastifyInstance) {
       return { state: status === 'gifted' || claim ? ('given' as const) : ('mine' as const) };
     },
   );
+
+  // "Liberar": soltar una reserva propia. El producto vuelve a quedar libre para todos; al dueño
+  // no se le avisa (tampoco se le avisó al reservar).
+  app.delete<{ Params: { id: string } }>(
+    '/items/:id/claim',
+    { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      const viewerId = me(req).id;
+      const item = await db.item.findUnique({ where: { id: req.params.id }, include: { claim: true } });
+      if (!item || item.userId === viewerId || !(await areFriends(db, viewerId, item.userId))) {
+        return reply.code(404).send({ message: 'Ese producto ya no está en la lista.' });
+      }
+      if (!item.claim) return { state: 'free' as const };
+      if (!canRelease(item.claim, viewerId)) {
+        return reply.code(409).send({
+          message: item.claim.claimerId === viewerId ? 'Ya lo regalaste: no se puede liberar.' : 'No lo tomaste vos.',
+          state: friendItemState(item.claim, viewerId),
+        });
+      }
+      // deleteMany: si justo se liberó en otra pestaña, no falla.
+      await db.itemClaim.deleteMany({ where: { id: item.claim.id, status: 'reserved' } });
+      return { state: 'free' as const };
+    },
+  );
+
+  // "Desamigarme": la amistad es mutua, así que se termina para las dos personas. No se avisa.
+  // Las reservas que cada una tenía en la lista de la otra se liberan (ya no podría verlas ni
+  // soltarlas); lo regalado queda, porque el dueño ya recibió el aviso.
+  app.delete<{ Params: { handle: string } }>('/:handle', async (req, reply) => {
+    const viewer = me(req);
+    const other = await db.user.findUnique({ where: { handle: normalizeHandle(req.params.handle) } });
+    if (!other || other.id === viewer.id || !(await areFriends(db, viewer.id, other.id))) {
+      return reply.code(404).send({ message: 'No son amigos.' });
+    }
+    await db.$transaction([
+      db.friendship.deleteMany({
+        where: {
+          OR: [
+            { requesterId: viewer.id, addresseeId: other.id },
+            { requesterId: other.id, addresseeId: viewer.id },
+          ],
+        },
+      }),
+      db.itemClaim.deleteMany({
+        where: {
+          via: 'friend',
+          status: 'reserved',
+          OR: [
+            { claimerId: viewer.id, item: { userId: other.id } },
+            { claimerId: other.id, item: { userId: viewer.id } },
+          ],
+        },
+      }),
+    ]);
+    return reply.code(204).send();
+  });
 }

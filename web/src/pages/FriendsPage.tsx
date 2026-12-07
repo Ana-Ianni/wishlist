@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Icon, IconButton } from '../components/atoms';
-import { PersonRow } from '../components/molecules';
+import { PersonRow, Toast } from '../components/molecules';
 import { AppBar, AppLoader, ListSkeleton } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
@@ -23,6 +24,15 @@ export function FriendsPage() {
   const [result, setResult] = useState<SearchResult | null>();
   const [searchError, setSearchError] = useState<string>();
   const [busy, setBusy] = useState<string>();
+  // Mensaje que deja otra pantalla al volver acá (por ejemplo, después de desamigarse).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [toast, setToast] = useState<string | undefined>((location.state as { toast?: string } | null)?.toast);
+  const closeToast = useCallback(() => setToast(undefined), []);
+  useEffect(() => {
+    // Se limpia del historial para que no reaparezca al recargar.
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
 
   async function load() {
     setError(undefined);
@@ -111,7 +121,10 @@ export function FriendsPage() {
   };
 
   return (
-    <ScreenTemplate appBar={<AppBar root title="Amigos" />}>
+    <ScreenTemplate
+      appBar={<AppBar root title="Amigos" />}
+      overlay={toast ? <Toast onClose={closeToast}>{toast}</Toast> : undefined}
+    >
       <div className="ws-screen__pad ws-friends">
         <form className="ws-friends__search" onSubmit={search} role="search" noValidate>
           <label className="ws-search">

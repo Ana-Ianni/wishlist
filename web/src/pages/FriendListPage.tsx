@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, IconButton } from '../components/atoms';
-import { SectionHeader, Toast } from '../components/molecules';
+import { ConfirmDialog, SectionHeader, Toast } from '../components/molecules';
 import { AppBar, AppLoader, BottomSheet, FriendItemCard, ListSkeleton, SectionPills } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
@@ -22,6 +22,8 @@ export function FriendListPage() {
   const [sheetItem, setSheetItem] = useState<FriendItem>();
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string>();
+  const [releasing, setReleasing] = useState<FriendItem>();
+  const [unfriending, setUnfriending] = useState(false);
   const closeToast = useCallback(() => setToast(undefined), []);
   const closeSheet = useCallback(() => setSheetItem(undefined), []);
 
@@ -74,6 +76,32 @@ export function FriendListPage() {
     }
   }
 
+  async function release(item: FriendItem) {
+    setBusy(true);
+    try {
+      const res = await api<{ state: FriendItemState }>(`/friends/items/${item.id}/claim`, { method: 'DELETE' });
+      setState(item.id, res.state);
+      setToast(`Liberado: “${item.title}” vuelve a estar libre para los demás.`);
+    } catch (err) {
+      setToast(err instanceof ApiError ? err.message : 'No pudimos liberarlo. Probá de nuevo.');
+    } finally {
+      setBusy(false);
+      setReleasing(undefined);
+    }
+  }
+
+  async function unfriend() {
+    setBusy(true);
+    try {
+      await api(`/friends/${encodeURIComponent(handle)}`, { method: 'DELETE' });
+      navigate('/amigos', { replace: true, state: { toast: `Listo: @${handle} ya no está en tus amigos. No le avisamos.` } });
+    } catch (err) {
+      setBusy(false);
+      setUnfriending(false);
+      setToast(err instanceof ApiError ? err.message : 'No pudimos hacerlo. Probá de nuevo.');
+    }
+  }
+
   const select = (id: string | null) => setParams(id ? { seccion: id } : {}, { replace: true });
 
   return (
@@ -112,12 +140,48 @@ export function FriendListPage() {
               <SectionHeader id={`grupo-${group.id}`} title={group.title} count={group.items.length} />
               <div className="ws-items">
                 {group.items.map((item) => (
-                  <FriendItemCard key={item.id} item={item} section={group.section} onAction={() => setSheetItem(item)} />
+                  <FriendItemCard
+                    key={item.id}
+                    item={item}
+                    section={group.section}
+                    onAction={() => setSheetItem(item)}
+                    onRelease={() => setReleasing(item)}
+                  />
                 ))}
               </div>
             </section>
           ))}
         </>
+      )}
+
+      {data && (
+        <div className="ws-screen__pad ws-unfriend">
+          <Button variant="danger-ghost" size="sm" onClick={() => setUnfriending(true)}>
+            Desamigarme de @{handle}
+          </Button>
+        </div>
+      )}
+
+      {releasing && (
+        <ConfirmDialog
+          title={`¿Liberar “${releasing.title}”?`}
+          text="Vuelve a quedar libre y cualquier amigo lo puede tomar. No le avisamos nada a nadie."
+          confirmLabel="Liberar"
+          busy={busy}
+          onConfirm={() => release(releasing)}
+          onCancel={() => setReleasing(undefined)}
+        />
+      )}
+
+      {unfriending && (
+        <ConfirmDialog
+          title={`¿Desamigarte de @${handle}?`}
+          text={`Dejan de ver la lista del otro. Lo que tenías reservado acá se libera (lo que ya regalaste queda). A @${handle} no le avisamos; para volver a ser amigos, alguno manda otra solicitud.`}
+          confirmLabel="Desamigarme"
+          busy={busy}
+          onConfirm={unfriend}
+          onCancel={() => setUnfriending(false)}
+        />
       )}
 
       {sheetItem && (

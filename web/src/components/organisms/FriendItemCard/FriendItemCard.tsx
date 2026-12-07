@@ -7,10 +7,12 @@ interface Props {
   section?: Section;
   // "Lo voy a comprar" (libre) o "Ya lo compré" (reservado por vos).
   onAction: () => void;
+  // "Liberar" una reserva propia (pide confirmación afuera).
+  onRelease: () => void;
 }
 
 // Producto en la lista de un amigo. El nombre abre la tienda; el estado nunca dice quién lo tomó.
-export function FriendItemCard({ item, section, onAction }: Props) {
+export function FriendItemCard({ item, section, onAction, onRelease }: Props) {
   const meta = itemMeta(item.store, item.price, item.currency);
   const fields = fieldLabels(section, item.fields);
   return (
@@ -50,6 +52,9 @@ export function FriendItemCard({ item, section, onAction }: Props) {
               </span>
               <Button size="sm" onClick={onAction}>
                 Ya lo compré
+              </Button>
+              <Button variant="link" size="sm" onClick={onRelease} aria-label={`Liberar “${item.title}”`}>
+                Liberar
               </Button>
             </>
           )}

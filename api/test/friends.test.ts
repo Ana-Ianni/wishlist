@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { friendItemState, relationOf } from '../src/friends/routes.js';
+import { canRelease, friendItemState, relationOf } from '../src/friends/routes.js';
 import { publicNotice } from '../src/notices/routes.js';
 
 describe('relationOf (perfiles privados)', () => {
@@ -40,6 +40,21 @@ describe('friendItemState (Tomado es anónimo)', () => {
 
   it('lo que tomé desde un link temporal no se puede pasar a "Ya lo compré" acá', () => {
     expect(friendItemState({ claimerId: 'yo', status: 'reserved', via: 'link' }, 'yo')).toBe('taken');
+  });
+});
+
+describe('canRelease (Liberar)', () => {
+  const mine = { claimerId: 'yo', via: 'friend' as const, status: 'reserved' as const };
+  it('libera solo una reserva propia hecha desde la lista de amigos', () => {
+    expect(canRelease(mine, 'yo')).toBe(true);
+  });
+  it('no libera lo que ya regalaste: el dueño ya recibió el aviso', () => {
+    expect(canRelease({ ...mine, status: 'gifted' }, 'yo')).toBe(false);
+  });
+  it('no libera lo que tomó otra persona ni lo tomado desde un link', () => {
+    expect(canRelease(mine, 'otra')).toBe(false);
+    expect(canRelease({ ...mine, via: 'link' }, 'yo')).toBe(false);
+    expect(canRelease(null, 'yo')).toBe(false);
   });
 });
 
