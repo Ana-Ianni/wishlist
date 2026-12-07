@@ -100,7 +100,7 @@ export function ItemPage() {
             }}
             onRefresh={async () => {
               try {
-                return (await api<{ item: Item }>(`/list/items/${id}/refresh`, { method: 'POST' })).item;
+                return await api<{ item: Item; title?: string }>(`/list/items/${id}/refresh`, { method: 'POST' });
               } catch (err) {
                 return failure(err);
               }

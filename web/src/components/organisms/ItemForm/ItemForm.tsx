@@ -28,7 +28,8 @@ interface Props {
   onSubmit: (values: ItemValues) => Promise<AuthFailure | void>;
   onDelete?: () => Promise<AuthFailure | void>;
   // Editar: volver a leer precio, tienda e imagen desde el link guardado.
-  onRefresh?: () => Promise<Item | AuthFailure>;
+  // Devuelve el producto actualizado y el nombre que figura en la tienda, para proponerlo.
+  onRefresh?: () => Promise<{ item: Item; title?: string } | AuthFailure>;
 }
 
 const NEW_SECTION = '__nueva';
@@ -62,6 +63,7 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
   const [busy, setBusy] = useState<'lookup' | 'save' | 'section' | 'delete' | 'refresh'>();
   const [saved, setSaved] = useState(item);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [storeTitle, setStoreTitle] = useState<string>();
   const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
 
   async function lookup(value = url) {
@@ -188,7 +190,7 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
         <div className="ws-card ws-card--preview">
           <Thumb src={saved.imageUrl} />
           <span className="ws-card__body">
-            <span className="ws-card__name">{saved.title}</span>
+            <span className="ws-card__name">{title.trim() || saved.title}</span>
             <span className="ws-card__meta">{itemMeta(saved.store, saved.price, saved.currency) || 'Sin precio'}</span>
           </span>
         </div>
@@ -206,7 +208,9 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
             setBusy(undefined);
             if (isFailure(result)) setFailure(result);
             else {
-              setSaved(result);
+              setSaved(result.item);
+              const differs = result.title && result.title.trim() !== title.trim();
+              setStoreTitle(differs ? result.title : undefined);
               setNotice('Listo: actualizamos precio e imagen desde el link.');
             }
           }}
@@ -236,6 +240,27 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
       )}
 
       {notice && <div className="ws-notice">{notice}</div>}
+
+      {storeTitle && (
+        <div className="ws-confirm" role="status">
+          <div className="ws-confirm__text">
+            En la tienda figura como <strong>“{storeTitle}”</strong>. ¿Querés usar ese nombre?
+          </div>
+          <div className="ws-confirm__actions">
+            <Button
+              variant="primary"
+              onClick={() => {
+                setTitle(storeTitle);
+                setStoreTitle(undefined);
+                setNotice('Cambiamos el nombre. Tocá “Guardar cambios” para que quede.');
+              }}
+            >
+              Usar este nombre
+            </Button>
+            <Button onClick={() => setStoreTitle(undefined)}>Dejar el mío</Button>
+          </div>
+        </div>
+      )}
 
       {manual && (
         <>

@@ -399,7 +399,8 @@ export async function listRoutes(app: FastifyInstance) {
         },
         include: withClaim,
       });
-      return { item: publicItem(item) };
+      // El nombre de la tienda se propone; lo cambia la persona si quiere.
+      return { item: publicItem(item), title: metadata.title };
     },
   );
 
