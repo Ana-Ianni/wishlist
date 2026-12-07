@@ -10,6 +10,8 @@ import { authRoutes } from './auth/routes.js';
 import { listRoutes } from './list/routes.js';
 import { MercadoLibre, mercadoLibreConfigured } from './integrations/mercadolibre.js';
 import { integrationRoutes } from './integrations/routes.js';
+import { friendsRoutes } from './friends/routes.js';
+import { noticesRoutes } from './notices/routes.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -60,6 +62,8 @@ export async function buildApp({ env, db }: { env: Env; db: PrismaClient }) {
   await app.register(authRoutes, { prefix: '/api/auth' });
   await app.register(listRoutes, { prefix: '/api/list' });
   await app.register(integrationRoutes, { prefix: '/api/ml' });
+  await app.register(friendsRoutes, { prefix: '/api/friends' });
+  await app.register(noticesRoutes, { prefix: '/api/notices' });
 
   // En producción la API sirve también la web compilada: un solo origen para la cookie y el callback de Google.
   if (env.NODE_ENV === 'production') {

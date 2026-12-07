@@ -141,7 +141,7 @@ function publicItem(item: Item & { claim: ClaimWithLink | null; fields: ItemFiel
   };
 }
 
-function publicSection(section: Section & { fields: SectionField[] }) {
+export function publicSection(section: Section & { fields: SectionField[] }) {
   return {
     id: section.id,
     name: section.name,
