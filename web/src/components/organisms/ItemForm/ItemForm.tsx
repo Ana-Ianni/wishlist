@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Icon, Thumb } from '../../atoms';
-import { Field, InlineConfirm, SelectField } from '../../molecules';
+import { ConfirmDialog, Field, SelectField } from '../../molecules';
 import { itemMeta, type Item, type Metadata, type Section } from '../../../lib/list';
 import type { AuthFailure } from '../AuthPanel/AuthPanel';
 
@@ -381,13 +381,13 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
         error={errorFor('note')}
       />
 
-      {!isAdd && onDelete && !confirmDelete && (
+      {!isAdd && onDelete && (
         <Button variant="danger-ghost" icon="trash" onClick={() => setConfirmDelete(true)}>
           Eliminar producto
         </Button>
       )}
       {!isAdd && onDelete && confirmDelete && (
-        <InlineConfirm
+        <ConfirmDialog
           title={`¿Eliminar “${item?.title}”?`}
           text="Se saca de tu lista y de los links que la comparten."
           confirmLabel="Eliminar"

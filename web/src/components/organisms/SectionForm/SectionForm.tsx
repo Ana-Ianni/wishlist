@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Button, IconButton } from '../../atoms';
-import { Field, InlineConfirm } from '../../molecules';
+import { ConfirmDialog, Field } from '../../molecules';
 import type { Section } from '../../../lib/list';
 import type { AuthFailure } from '../AuthPanel/AuthPanel';
 
@@ -98,16 +98,14 @@ export function SectionForm({ section, usage, onSubmit }: Props) {
                   }}
                   error={failure?.field === `field-${index}` ? failure.message : undefined}
                 />
-                {confirming !== row.key && (
-                  <IconButton
-                    icon="trash"
-                    label={`Sacar el campo ${label}`}
-                    onClick={() => (used > 0 ? setConfirming(row.key) : remove(row.key))}
-                  />
-                )}
+                <IconButton
+                  icon="trash"
+                  label={`Sacar el campo ${label}`}
+                  onClick={() => (used > 0 ? setConfirming(row.key) : remove(row.key))}
+                />
               </div>
               {confirming === row.key && (
-                <InlineConfirm
+                <ConfirmDialog
                   title={`¿Sacar “${label}”?`}
                   text={`${used === 1 ? 'Un producto tiene' : `${used} productos tienen`} este dato cargado. Al guardar, se borra de ${used === 1 ? 'ese producto' : 'esos productos'}.`}
                   confirmLabel="Sacar"

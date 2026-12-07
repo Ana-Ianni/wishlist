@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Icon, IconButton, Sticker, Thumb } from '../../atoms';
-import { InlineConfirm } from '../../molecules';
+import { ConfirmDialog } from '../../molecules';
 import { fieldLabels, itemMeta, type Item, type Section } from '../../../lib/list';
 
 interface Props {
@@ -72,7 +72,7 @@ export function ProductCard({ item, section, onOpen, onDelete, layout = 'list' }
       )}
 
       {onDelete && confirming && (
-        <InlineConfirm
+        <ConfirmDialog
           title={`¿Eliminar “${item.title}”?`}
           text="Se saca de tu lista y de los links que la comparten."
           confirmLabel="Eliminar"

@@ -659,11 +659,6 @@ a.ws-btn {
   left: var(--space-12);
 }
 
-/* La confirmación de borrar, en una columna angosta, apila los botones. */
-.ws-cardrow--tile .ws-confirm__actions {
-  flex-direction: column;
-}
-
 /* Mostrar algo solo en el teléfono o solo desde 900px (el selector de vista de Mi lista). */
 .ws-desktop-only {
   display: none;
@@ -1081,4 +1076,96 @@ a.ws-btn {
 .ws-notice-row > .ws-avatar {
   align-self: flex-start;
   height: var(--size-touch);
+}
+
+/* ── Confirmación modal ─────────────────────────────────── */
+/* <dialog> nativo en la capa superior: centrado, con el resto de la app oscurecida y difuminada. */
+.ws-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  width: min(400px, calc(100vw - 2 * var(--space-24)));
+  max-width: none;
+  margin: auto;
+  overflow: visible;
+}
+
+/* ::backdrop no hereda variables en todos los navegadores: el color va con respaldo. */
+.ws-dialog::backdrop {
+  background: var(--scrim, rgba(21, 23, 26, 0.55));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.ws-dialog[open] {
+  animation: ws-dialog-in 160ms ease-out;
+}
+
+.ws-dialog[open]::backdrop {
+  animation: ws-fade-in 160ms ease-out;
+}
+
+@keyframes ws-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-dialog[open],
+  .ws-dialog[open]::backdrop {
+    animation: none;
+  }
+}
+
+.ws-dialog__box {
+  background: var(--surface);
+  border-radius: var(--radius-sheet);
+  padding: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+}
+
+.ws-dialog__title {
+  margin: 0;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+
+.ws-dialog__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.ws-dialog__actions {
+  display: flex;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.ws-dialog__actions .ws-btn {
+  flex: 1;
+  min-height: var(--size-touch);
+}
+
+/* Con el modal abierto, la página de atrás no se mueve. */
+body:has(.ws-dialog[open]) {
+  overflow: hidden;
+}
+
+/* "Desamigarme", al pie de la lista de un amigo: presente pero sin protagonismo. */
+.ws-unfriend {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-24);
+  padding-bottom: var(--space-24);
 }
