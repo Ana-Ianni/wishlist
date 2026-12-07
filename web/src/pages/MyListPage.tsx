@@ -60,6 +60,15 @@ export function MyListPage() {
     }
   }
 
+  async function remove(id: string) {
+    try {
+      await api(`/list/items/${id}`, { method: 'DELETE' });
+      setData((d) => d && { ...d, items: d.items.filter((i) => i.id !== id) });
+    } catch (err) {
+      return err instanceof ApiError ? err.message : 'No pudimos eliminar el producto.';
+    }
+  }
+
   const empty = data && data.items.length === 0;
 
   return (
@@ -129,7 +138,13 @@ export function MyListPage() {
                 />
                 <div className="ws-items">
                   {group.items.map((item) => (
-                    <ProductCard key={item.id} item={item} section={group.section} onOpen={() => navigate(`/producto/${item.id}`)} />
+                    <ProductCard
+                      key={item.id}
+                      item={item}
+                      section={group.section}
+                      onOpen={() => navigate(`/producto/${item.id}`)}
+                      onDelete={() => remove(item.id)}
+                    />
                   ))}
                 </div>
               </section>

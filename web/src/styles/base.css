@@ -470,6 +470,30 @@ a.ws-btn {
   color: var(--muted);
 }
 
+/* Card con borrado rápido: el cesto va encima de la card, en el lugar de la flecha.
+   Queda fuera del botón de la card (no se puede anidar un botón en otro). */
+.ws-cardrow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ws-card--deletable {
+  padding-right: calc(var(--size-touch) + var(--space-8));
+}
+
+.ws-cardrow > .ws-iconbtn {
+  position: absolute;
+  right: var(--space-8);
+  top: calc((var(--size-thumb) + 2 * var(--space-12) + 2px - var(--size-touch)) / 2);
+  color: var(--muted);
+}
+
+.ws-cardrow > .ws-iconbtn:hover {
+  color: var(--danger);
+}
+
 .ws-card__extra .ws-icon {
   display: inline-block;
   vertical-align: -2px;
