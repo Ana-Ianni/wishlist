@@ -2,6 +2,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthPanel, type AuthMode, type AuthValues } from '../components/organisms';
 import { useAuth, type SessionUser } from '../auth/AuthContext';
 import { api, ApiError } from '../lib/api';
+import { startFirstLoad } from '../lib/loading';
 
 export function LoginPage() {
   const { user, setUser } = useAuth();
@@ -17,6 +18,7 @@ export function LoginPage() {
         method: 'POST',
         body: values,
       });
+      startFirstLoad();
       setUser(res.user);
       navigate(next, { replace: true });
     } catch (err) {

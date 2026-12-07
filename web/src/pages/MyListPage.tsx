@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Fab, IconButton } from '../components/atoms';
 import { SectionHeader, ViewToggle, type ListView } from '../components/molecules';
-import { AppBar, ProductCard, SectionPills } from '../components/organisms';
+import { AppBar, AppLoader, ListSkeleton, ProductCard, SectionPills } from '../components/organisms';
+import { isFirstLoad } from '../lib/loading';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
 import type { Item, Section } from '../lib/list';
@@ -21,6 +22,7 @@ export function MyListPage() {
   const selected = params.get('seccion');
   const [data, setData] = useState<ListData>();
   const [error, setError] = useState<string>();
+  const [first] = useState(isFirstLoad);
   // La vista elegida se recuerda en este dispositivo.
   const [view, setView] = useState<ListView>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'));
   const changeView = (value: ListView) => {
@@ -110,11 +112,7 @@ export function MyListPage() {
         </div>
       )}
 
-      {!data && !error && (
-        <p className="ws-empty" role="status">
-          Cargando tu lista…
-        </p>
-      )}
+      {!data && !error && (first ? <AppLoader /> : <ListSkeleton view={view} label="Cargando tu lista" />)}
 
       {data && (
         <>

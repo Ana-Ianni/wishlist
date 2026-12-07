@@ -4,6 +4,7 @@ import { Button } from '../components/atoms';
 import { Field } from '../components/molecules';
 import { useAuth, type SessionUser } from '../auth/AuthContext';
 import { api, ApiError } from '../lib/api';
+import { startFirstLoad } from '../lib/loading';
 
 // Después de entrar con Google por primera vez: falta el @usuario.
 export function ChooseHandlePage() {
@@ -22,6 +23,7 @@ export function ChooseHandlePage() {
     setError(undefined);
     try {
       const res = await api<{ user: SessionUser }>('/auth/handle', { method: 'POST', body: values });
+      startFirstLoad();
       setUser(res.user);
       navigate('/', { replace: true });
     } catch (err) {

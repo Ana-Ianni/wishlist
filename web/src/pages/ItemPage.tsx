@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, IconButton } from '../components/atoms';
-import { AppBar, ItemForm, type AuthFailure, type ItemValues } from '../components/organisms';
+import { AppBar, AppLoader, FormSkeleton, ItemForm, type AuthFailure, type ItemValues } from '../components/organisms';
+import { isFirstLoad } from '../lib/loading';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
 import type { Item, Metadata, Section } from '../lib/list';
@@ -19,6 +20,7 @@ export function ItemPage() {
   const [sections, setSections] = useState<Section[]>();
   const [item, setItem] = useState<Item>();
   const [error, setError] = useState<string>();
+  const [first] = useState(isFirstLoad);
 
   useEffect(() => {
     (async () => {
@@ -54,11 +56,8 @@ export function ItemPage() {
             <Button onClick={() => toList()}>Volver a mi lista</Button>
           </>
         )}
-        {!error && !sections && (
-          <p className="ws-helper" role="status">
-            Cargando…
-          </p>
-        )}
+        {!error && !sections &&
+          (first ? <AppLoader /> : <FormSkeleton preview={!isAdd} fields={isAdd ? 3 : 4} label="Cargando el producto" />)}
         {sections && (isAdd || item) && (
           <ItemForm
             mode={isAdd ? 'add' : 'edit'}

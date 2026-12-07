@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { LoginPage } from './pages/LoginPage';
@@ -7,11 +7,18 @@ import { FriendsPage, NoticesPage, ProfilePage } from './pages/TabPages';
 import { MyListPage } from './pages/MyListPage';
 import { ItemPage } from './pages/ItemPage';
 import { SectionPage } from './pages/SectionPage';
+import { AppLoader } from './components/organisms';
+import { endFirstLoad } from './lib/loading';
 
 function RequireAccount({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <p className="ws-sr-only" role="status">Cargando</p>;
+  const ready = !loading && Boolean(user?.handle);
+  // La pantalla ya leyó si es primera carga al montarse (useState); de acá en adelante no lo es.
+  useEffect(() => {
+    if (ready) endFirstLoad();
+  }, [ready]);
+  if (loading) return <AppLoader />;
   if (!user) return <Navigate to={`/entrar?next=${encodeURIComponent(location.pathname)}`} replace />;
   if (!user.handle) return <Navigate to="/elegir-usuario" replace />;
   return children;

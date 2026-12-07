@@ -682,3 +682,144 @@ a.ws-btn {
     display: none;
   }
 }
+
+/* ── Carga ──────────────────────────────────────────────────
+   Primera carga (al abrir la app o entrar a la cuenta): pantalla entera con puntos y frases.
+   El resto: esqueleto de la pantalla que late suave. Con "reducir movimiento", todo quieto. */
+.ws-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.ws-dots {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.ws-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: ws-dot 1s ease-in-out infinite;
+}
+
+.ws-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.ws-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ws-dot {
+  50% {
+    transform: translateY(-8px);
+    opacity: 0.5;
+  }
+}
+
+.ws-splash__phrase {
+  margin: 0;
+  font-size: 15px;
+  animation: ws-fade-in 300ms ease-out;
+}
+
+@keyframes ws-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.ws-bone {
+  display: block;
+  background: var(--gray);
+  border-radius: var(--radius-sm);
+  animation: ws-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes ws-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.ws-bone--thumb {
+  width: var(--size-thumb);
+  height: var(--size-thumb);
+  flex: none;
+}
+
+.ws-card--tile .ws-bone--thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.ws-bone--line {
+  height: 12px;
+  width: 85%;
+}
+
+.ws-bone--short {
+  width: 50%;
+}
+
+.ws-bone--title {
+  height: 18px;
+  width: 120px;
+}
+
+.ws-bone--label {
+  height: 12px;
+  width: 90px;
+}
+
+.ws-bone--input {
+  height: var(--size-control);
+  border-radius: var(--radius-input);
+}
+
+.ws-card--bone {
+  align-items: center;
+  height: calc(var(--size-thumb) + 2 * var(--space-12) + 2px);
+}
+
+.ws-card--bone .ws-card__body {
+  gap: var(--space-8);
+}
+
+.ws-card--bone.ws-card--tile {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  padding: var(--space-8);
+}
+
+.ws-skeleton__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-dots span,
+  .ws-bone,
+  .ws-splash__phrase {
+    animation: none;
+  }
+}
+
+.ws-skeleton__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}

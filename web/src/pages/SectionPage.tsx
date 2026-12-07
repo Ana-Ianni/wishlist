@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, IconButton } from '../components/atoms';
-import { AppBar, SectionForm, type AuthFailure } from '../components/organisms';
+import { AppBar, AppLoader, FormSkeleton, SectionForm, type AuthFailure } from '../components/organisms';
+import { isFirstLoad } from '../lib/loading';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
 import type { Section } from '../lib/list';
@@ -21,6 +22,7 @@ export function SectionPage() {
   const navigate = useNavigate();
   const [data, setData] = useState<SectionData>();
   const [error, setError] = useState<string>();
+  const [first] = useState(isFirstLoad);
 
   useEffect(() => {
     api<SectionData>(`/list/sections/${id}`)
@@ -46,11 +48,7 @@ export function SectionPage() {
             <Button onClick={() => navigate('/', { replace: true })}>Volver a mi lista</Button>
           </>
         )}
-        {!error && !data && (
-          <p className="ws-helper" role="status">
-            Cargando…
-          </p>
-        )}
+        {!error && !data && (first ? <AppLoader /> : <FormSkeleton fields={3} label="Cargando la sección" />)}
         {data && (
           <SectionForm
             section={data.section}
