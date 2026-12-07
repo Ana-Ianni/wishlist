@@ -557,3 +557,109 @@ a.ws-btn {
 .ws-fieldset > .ws-btn--dashed {
   align-self: flex-start;
 }
+
+/* ── Mi lista: selector de vista y grilla ───────────────── */
+.ws-listbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ws-listbar > .ws-pills {
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-segmented {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pill);
+}
+
+.ws-segmented__option {
+  width: 40px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ws-segmented__option[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Grilla: 2 columnas en el teléfono; en pantallas grandes, las que entren. */
+.ws-items--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+@media (min-width: 900px) {
+  .ws-items--grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--space-12);
+  }
+}
+
+/* Tarjeta de la grilla: imagen cuadrada arriba, a todo el ancho; todas miden lo mismo
+   (nombre en 2 líneas fijas, precio y datos en una línea cada uno). */
+.ws-card--tile.ws-card--button {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  gap: var(--space-8);
+  padding: var(--space-8);
+}
+
+.ws-card--tile .ws-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.ws-card--tile .ws-thumb .ws-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.ws-card--tile .ws-card__name {
+  font-size: 14px;
+  line-height: 19px;
+  min-height: 38px;
+}
+
+.ws-card--tile .ws-card__extra {
+  min-height: 18px;
+}
+
+/* El cesto va sobre la esquina de la imagen, con fondo para verse sobre fotos claras. */
+.ws-cardrow--tile > .ws-iconbtn {
+  top: var(--space-12);
+  right: var(--space-12);
+  width: 40px;
+  min-height: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+/* En la grilla el sticker de regalado va a la izquierda, para no tapar el cesto. */
+.ws-card--tile.ws-card--gifted .ws-sticker {
+  right: auto;
+  left: var(--space-12);
+}
+
+/* La confirmación de borrar, en una columna angosta, apila los botones. */
+.ws-cardrow--tile .ws-confirm__actions {
+  flex-direction: column;
+}

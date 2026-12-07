@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button, Icon, Pill } from '../../atoms';
 import { Field } from '../../molecules';
 import type { Section } from '../../../lib/list';
@@ -10,10 +10,12 @@ interface Props {
   onSelect: (sectionId: string | null) => void;
   // La página crea la sección; devuelve el mensaje de error, o nada si salió bien.
   onCreate: (name: string) => Promise<string | void>;
+  // A la derecha de las pills, fijo aunque las pills se desplacen (el selector de vista).
+  end?: ReactNode;
 }
 
 // Filtro por sección + "Sección" para crear una al instante (SPEC § Mi lista).
-export function SectionPills({ sections, selected, onSelect, onCreate }: Props) {
+export function SectionPills({ sections, selected, onSelect, onCreate, end }: Props) {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -33,19 +35,22 @@ export function SectionPills({ sections, selected, onSelect, onCreate }: Props) 
 
   return (
     <div className="ws-screen__pad">
-      <div className="ws-pills" role="group" aria-label="Filtrar por sección">
-        <Pill pressed={selected === null} onClick={() => onSelect(null)}>
-          Todo
-        </Pill>
-        {sections.map((s) => (
-          <Pill key={s.id} pressed={selected === s.id} onClick={() => onSelect(s.id)}>
-            {s.name}
+      <div className="ws-listbar">
+        <div className="ws-pills" role="group" aria-label="Filtrar por sección">
+          <Pill pressed={selected === null} onClick={() => onSelect(null)}>
+            Todo
           </Pill>
-        ))}
-        <Pill variant="add" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>
-          <Icon name="plus" size={16} />
-          Sección
-        </Pill>
+          {sections.map((s) => (
+            <Pill key={s.id} pressed={selected === s.id} onClick={() => onSelect(s.id)}>
+              {s.name}
+            </Pill>
+          ))}
+          <Pill variant="add" aria-expanded={creating} onClick={() => setCreating((v) => !v)}>
+            <Icon name="plus" size={16} />
+            Sección
+          </Pill>
+        </div>
+        {end}
       </div>
       {creating && (
         <form className="ws-confirm ws-form" onSubmit={submit} noValidate>

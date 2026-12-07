@@ -10,12 +10,14 @@ interface Props {
   onOpen: () => void;
   // Borrado rápido desde la lista. Devuelve el mensaje de error si no se pudo.
   onDelete?: () => Promise<string | undefined>;
+  // Lista: imagen a la izquierda. Grilla: imagen arriba, en columnas.
+  layout?: 'list' | 'grid';
 }
 
 // Card de producto del dueño: toda la card abre Editar; el cesto la elimina, con confirmación.
 // Regalado = ticket (borde punteado lila, muescas y sticker). Lo que está solo tomado no se marca acá:
 // el dueño se entera en Editar, sin saber quién.
-export function ProductCard({ item, section, onOpen, onDelete }: Props) {
+export function ProductCard({ item, section, onOpen, onDelete, layout = 'list' }: Props) {
   const meta = itemMeta(item.store, item.price, item.currency);
   const fields = fieldLabels(section, item.fields);
   const [confirming, setConfirming] = useState(false);
@@ -25,9 +27,11 @@ export function ProductCard({ item, section, onOpen, onDelete }: Props) {
   const classes = ['ws-card', 'ws-card--button'];
   if (item.gifted) classes.push('ws-card--gifted');
   if (onDelete) classes.push('ws-card--deletable');
+  const grid = layout === 'grid';
+  if (grid) classes.push('ws-card--tile');
 
   return (
-    <div className="ws-cardrow">
+    <div className={grid ? 'ws-cardrow ws-cardrow--tile' : 'ws-cardrow'}>
       <button type="button" className={classes.join(' ')} onClick={onOpen}>
         <Thumb src={item.imageUrl} />
         <span className="ws-card__body">
@@ -36,7 +40,8 @@ export function ProductCard({ item, section, onOpen, onDelete }: Props) {
             {item.title}
           </span>
           <span className="ws-card__meta">{meta || 'Sin precio'}</span>
-          {(fields.length > 0 || item.note) && (
+          {/* En la grilla la línea va siempre, vacía si no hay datos, para que todas midan lo mismo. */}
+          {(grid || fields.length > 0 || item.note) && (
             <span className="ws-card__extra">
               {fields.join(' · ')}
               {fields.length > 0 && item.note && ' · '}
@@ -50,7 +55,7 @@ export function ProductCard({ item, section, onOpen, onDelete }: Props) {
             </span>
           )}
         </span>
-        {item.gifted ? <Sticker /> : !onDelete && <Icon name="right" size={20} />}
+        {item.gifted ? <Sticker /> : !onDelete && !grid && <Icon name="right" size={20} />}
       </button>
 
       {onDelete && (

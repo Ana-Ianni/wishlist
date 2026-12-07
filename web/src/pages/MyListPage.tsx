@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Fab, IconButton } from '../components/atoms';
-import { SectionHeader } from '../components/molecules';
+import { SectionHeader, ViewToggle, type ListView } from '../components/molecules';
 import { AppBar, ProductCard, SectionPills } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
 import type { Item, Section } from '../lib/list';
+
+const VIEW_KEY = 'mi-lista:vista';
 
 interface ListData {
   sections: Section[];
@@ -19,6 +21,12 @@ export function MyListPage() {
   const selected = params.get('seccion');
   const [data, setData] = useState<ListData>();
   const [error, setError] = useState<string>();
+  // La vista elegida se recuerda en este dispositivo.
+  const [view, setView] = useState<ListView>(() => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'));
+  const changeView = (value: ListView) => {
+    setView(value);
+    localStorage.setItem(VIEW_KEY, value);
+  };
 
   async function load() {
     setError(undefined);
@@ -100,7 +108,13 @@ export function MyListPage() {
 
       {data && (
         <>
-          <SectionPills sections={data.sections} selected={selected} onSelect={select} onCreate={createSection} />
+          <SectionPills
+            sections={data.sections}
+            selected={selected}
+            onSelect={select}
+            onCreate={createSection}
+            end={!empty && <ViewToggle value={view} onChange={changeView} />}
+          />
 
           {empty ? (
             <div className="ws-empty">
@@ -136,7 +150,7 @@ export function MyListPage() {
                     )
                   }
                 />
-                <div className="ws-items">
+                <div className={view === 'grid' ? 'ws-items ws-items--grid' : 'ws-items'}>
                   {group.items.map((item) => (
                     <ProductCard
                       key={item.id}
@@ -144,6 +158,7 @@ export function MyListPage() {
                       section={group.section}
                       onOpen={() => navigate(`/producto/${item.id}`)}
                       onDelete={() => remove(item.id)}
+                      layout={view}
                     />
                   ))}
                 </div>
