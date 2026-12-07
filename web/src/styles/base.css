@@ -509,10 +509,23 @@ a.ws-btn {
 }
 
 .ws-sectionform {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding-bottom: var(--space-24);
+}
+
+/* Contenido que ocupa todo el alto disponible, para poder llevar acciones al pie. */
+.ws-screen__pad--fill {
+  flex: 1;
+}
+
+/* Pie con dos acciones apiladas (Eliminar y Guardar), pegado abajo de la pantalla. */
+.ws-formfooter--stack {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
 }
 
 .ws-fieldset {

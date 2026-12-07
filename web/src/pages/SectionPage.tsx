@@ -40,7 +40,7 @@ export function SectionPage() {
         <AppBar title="Editar sección" start={<IconButton icon="close" label="Cerrar sin guardar" onClick={() => navigate(-1)} />} />
       }
     >
-      <div className="ws-screen__pad">
+      <div className="ws-screen__pad ws-screen__pad--fill">
         {error && (
           <>
             <div className="ws-alert" role="alert">

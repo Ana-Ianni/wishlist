@@ -132,9 +132,6 @@ export function SectionForm({ section, usage, onSubmit, itemCount, onDelete }: P
         )}
       </fieldset>
 
-      <Button variant="danger-ghost" icon="trash" onClick={() => setConfirmDelete(true)}>
-        Eliminar sección
-      </Button>
       {confirmDelete && (
         <ConfirmDialog
           title={`¿Eliminar “${section.name}”?`}
@@ -158,7 +155,11 @@ export function SectionForm({ section, usage, onSubmit, itemCount, onDelete }: P
         />
       )}
 
-      <div className="ws-formfooter">
+      {/* Las dos acciones van al pie de la pantalla, juntas. */}
+      <div className="ws-formfooter ws-formfooter--stack">
+        <Button variant="danger-ghost" icon="trash" full onClick={() => setConfirmDelete(true)}>
+          Eliminar sección
+        </Button>
         <Button type="submit" variant="primary" full disabled={busy || confirming !== undefined}>
           {busy ? 'Guardando…' : 'Guardar cambios'}
         </Button>
