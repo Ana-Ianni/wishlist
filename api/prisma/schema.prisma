@@ -162,19 +162,23 @@ enum ClaimStatus {
 // Un claim via=link no se refleja en la vista del dueño hasta que el link
 // pasa a expired, annulled o completed; ahí se liquida a gifted.
 model ItemClaim {
-  id        String      @id @default(cuid())
-  itemId    String      @unique @map("item_id")
-  claimerId String      @map("claimer_id")
-  via       ClaimVia
-  status    ClaimStatus @default(reserved)
-  linkId    String?     @map("link_id")
-  createdAt DateTime    @default(now()) @map("created_at")
-  item      Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  claimer   User        @relation(fields: [claimerId], references: [id], onDelete: Cascade)
-  link      ShareLink?  @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  id         String        @id @default(cuid())
+  itemId     String        @unique @map("item_id")
+  claimerId  String        @map("claimer_id")
+  via        ClaimVia
+  status     ClaimStatus   @default(reserved)
+  linkId     String?       @map("link_id")
+  // Amigo invisible desde el que se tomó. Si era solo una reserva, se libera al terminar o cancelarse.
+  exchangeId String?       @map("exchange_id")
+  createdAt  DateTime      @default(now()) @map("created_at")
+  item       Item          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  claimer    User          @relation(fields: [claimerId], references: [id], onDelete: Cascade)
+  link       ShareLink?    @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  exchange   GiftExchange? @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
 
   @@index([claimerId])
   @@index([linkId])
+  @@index([exchangeId])
   @@map("item_claims")
 }
 
@@ -269,6 +273,7 @@ model GiftExchange {
   createdAt    DateTime              @default(now()) @map("created_at")
   creator      User                  @relation("exchangeCreator", fields: [creatorId], references: [id], onDelete: Cascade)
   participants ExchangeParticipant[]
+  claims       ItemClaim[]
 
   @@map("gift_exchanges")
 }

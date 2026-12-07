@@ -41,6 +41,17 @@ export function drawCycle(ids: string[], random: () => number = Math.random): [s
   return order.map((giver, i) => [giver, order[(i + 1) % order.length]]);
 }
 
+// Eventos terminados (su último día ya pasó) o cancelados.
+export function finishedWhere(today: string): Prisma.GiftExchangeWhereInput {
+  return { OR: [{ status: 'cancelled' }, { endsOn: { lt: new Date(`${today}T00:00:00Z`) } }] };
+}
+
+// Al terminar o cancelarse un amigo invisible, lo que se tomó por él y quedó solo reservado se
+// libera: vuelve a estar libre para todos. Lo que pasó a "Ya lo compré" queda.
+export function releaseFinishedReservations(db: PrismaClient) {
+  return db.itemClaim.deleteMany({ where: { status: 'reserved', exchange: finishedWhere(todayIso()) } });
+}
+
 // Amigos invisibles vigentes en los que `giverId` le regala a `recipientId`.
 export async function exchangesGiving(db: PrismaClient, giverId: string, recipientId: string) {
   const rows = await db.exchangeParticipant.findMany({
@@ -112,6 +123,13 @@ export async function exchangesRoutes(app: FastifyInstance) {
     if (!req.user) return reply.code(401).send({ message: 'Entrá para seguir.' });
     if (!req.user.handle) return reply.code(403).send({ message: 'Elegí tu usuario para seguir.' });
   });
+
+  // Además de liberarlas al leer listas, se revisa cada 15 minutos (los eventos vencen solos).
+  const timer = setInterval(() => {
+    releaseFinishedReservations(db).catch((err) => app.log.error(err, 'No se pudieron liberar reservas'));
+  }, 15 * 60 * 1000);
+  timer.unref();
+  app.addHook('onClose', async () => clearInterval(timer));
 
   const me = (req: FastifyRequest) => req.user as User;
   const withPeople = { creator: true, participants: { include: { user: true, recipient: true } } } as const;
@@ -213,7 +231,7 @@ export async function exchangesRoutes(app: FastifyInstance) {
     return { id: ex.id };
   });
 
-  // Cancelar: solo quien lo creó. Al resto le llega un aviso.
+  // Cancelar: solo quien lo creó. Al resto le llega un aviso y las reservas del evento se liberan.
   app.delete<{ Params: { id: string } }>('/:id', async (req, reply) => {
     const user = me(req);
     const ex = await findFor(req.params.id, user.id);
@@ -221,6 +239,7 @@ export async function exchangesRoutes(app: FastifyInstance) {
     if (ex.creatorId !== user.id) return reply.code(403).send({ message: 'Solo lo puede cancelar quien lo creó.' });
     await db.$transaction([
       db.giftExchange.update({ where: { id: ex.id }, data: { status: 'cancelled' } }),
+      db.itemClaim.deleteMany({ where: { exchangeId: ex.id, status: 'reserved' } }),
       db.notification.createMany({
         data: ex.participants
           .filter((p) => p.userId !== user.id)

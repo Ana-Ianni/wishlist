@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, drawCycle, isOngoing, publicExchange, todayIso } from '../src/exchanges/routes.js';
+import { addDays, drawCycle, finishedWhere, isOngoing, publicExchange, todayIso } from '../src/exchanges/routes.js';
 
 describe('drawCycle (sorteo)', () => {
   it('nadie se toca a sí mismo y cada persona regala y recibe una sola vez', () => {
@@ -71,5 +71,13 @@ describe('publicExchange (secreto del sorteo)', () => {
     expect(view.isCreator).toBe(true);
     expect(view.recipient).toEqual({ handle: 'bea', isFriend: true });
     expect(Object.keys(view)).not.toContain('pairs');
+  });
+});
+
+describe('finishedWhere (reservas a liberar)', () => {
+  it('toma los cancelados y los que terminaron antes de hoy, no los de hoy', () => {
+    expect(finishedWhere('2026-12-25')).toEqual({
+      OR: [{ status: 'cancelled' }, { endsOn: { lt: new Date('2026-12-25T00:00:00Z') } }],
+    });
   });
 });

@@ -3,7 +3,7 @@ import { Prisma, type ItemClaim, type PrismaClient, type User } from '@prisma/cl
 import { z } from 'zod';
 import { firstIssue, handleSchema } from '../auth/validation.js';
 import { publicSection } from '../list/routes.js';
-import { exchangesGiving, isoDay } from '../exchanges/routes.js';
+import { exchangesGiving, isoDay, releaseFinishedReservations } from '../exchanges/routes.js';
 
 // /api/friends: amistades (SPEC § Perfiles privados) y la lista de un amigo con "Lo voy a comprar"
 // y "Ya lo compré" (SPEC § Estados de un ítem). Quién tomó un producto nunca se le muestra al dueño.
@@ -190,6 +190,7 @@ export async function friendsRoutes(app: FastifyInstance) {
     const viewerId = me(req).id;
     const owner = await db.user.findUnique({ where: { handle: normalizeHandle(req.params.handle) } });
     if (!owner || owner.id === viewerId) return reply.code(404).send({ message: 'Solo ves la lista de tus amigos.' });
+    await releaseFinishedReservations(db);
     const [friend, exchanges] = await Promise.all([areFriends(db, viewerId, owner.id), exchangesGiving(db, viewerId, owner.id)]);
     if (!friend && exchanges.length === 0) return reply.code(404).send({ message: 'Solo ves la lista de tus amigos.' });
     const [sections, items] = await Promise.all([
@@ -237,10 +238,13 @@ export async function friendsRoutes(app: FastifyInstance) {
       const parsed = claimSchema.safeParse(req.body);
       if (!parsed.success) return reply.code(400).send({ message: 'Elegí si ya lo compraste o solo lo reservás.' });
       const viewerId = me(req).id;
+      await releaseFinishedReservations(db);
       const item = await db.item.findUnique({ where: { id: req.params.id }, include: { claim: true } });
-      if (!item || item.userId === viewerId || !(await canSeeList(viewerId, item.userId))) {
-        return reply.code(404).send({ message: 'Ese producto ya no está en la lista.' });
-      }
+      if (!item || item.userId === viewerId) return reply.code(404).send({ message: 'Ese producto ya no está en la lista.' });
+      const [friend, exchanges] = await Promise.all([areFriends(db, viewerId, item.userId), exchangesGiving(db, viewerId, item.userId)]);
+      if (!friend && exchanges.length === 0) return reply.code(404).send({ message: 'Ese producto ya no está en la lista.' });
+      // Si le regalás a esta persona en un amigo invisible, lo que tomes queda atado a ese evento.
+      const exchangeId = exchanges[0]?.id ?? null;
       const { status } = parsed.data;
       const claim = item.claim;
       if (claim && (claim.claimerId !== viewerId || claim.via !== 'friend')) {
@@ -257,11 +261,11 @@ export async function friendsRoutes(app: FastifyInstance) {
           await db.$transaction([db.itemClaim.update({ where: { id: claim.id }, data: { status: 'gifted' } }), notify]);
         } else if (status === 'gifted') {
           await db.$transaction([
-            db.itemClaim.create({ data: { itemId: item.id, claimerId: viewerId, via: 'friend', status: 'gifted' } }),
+            db.itemClaim.create({ data: { itemId: item.id, claimerId: viewerId, via: 'friend', status: 'gifted', exchangeId } }),
             notify,
           ]);
         } else {
-          await db.itemClaim.create({ data: { itemId: item.id, claimerId: viewerId, via: 'friend', status: 'reserved' } });
+          await db.itemClaim.create({ data: { itemId: item.id, claimerId: viewerId, via: 'friend', status: 'reserved', exchangeId } });
         }
       } catch (err) {
         // Dos personas a la vez: gana la primera.
