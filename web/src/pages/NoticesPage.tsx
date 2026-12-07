@@ -4,7 +4,7 @@ import { Button, Icon, type IconName } from '../components/atoms';
 import { AppBar, AppLoader, ListSkeleton } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
-import { timeAgo, type Notice } from '../lib/friends';
+import { timeAgo, timeAgoShort, type Notice } from '../lib/friends';
 import { isFirstLoad } from '../lib/loading';
 import { useUnread } from '../notices/UnreadContext';
 
@@ -98,6 +98,8 @@ export function NoticesPage() {
                     )}
                   </span>
                 </div>
+                {/* En el teléfono la hora va corta, arriba a la derecha. */}
+                <span className="ws-notice-row__when">{timeAgoShort(n.createdAt)}</span>
                 {action && (
                   <Link className="ws-notice-row__action" to={action.to}>
                     {action.label}

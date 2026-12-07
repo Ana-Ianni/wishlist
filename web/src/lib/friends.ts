@@ -49,6 +49,13 @@ export interface Notice {
 }
 
 // "Hace un momento", "Hace 5 min", "Hace 3 h", "Ayer", "Hace 2 días", y después la fecha.
+// Versión corta para el teléfono, a la derecha del aviso: "Ahora", "5 min", "10 h", "Ayer", "3 d".
+export function timeAgoShort(iso: string, now = new Date()): string {
+  const long = timeAgo(iso, now);
+  if (long === 'Hace un momento') return 'Ahora';
+  return long.replace(/^Hace (\d+) días$/, '$1 d').replace(/^Hace /, '');
+}
+
 export function timeAgo(iso: string, now = new Date()): string {
   const date = new Date(iso);
   const minutes = Math.floor((now.getTime() - date.getTime()) / 60000);
