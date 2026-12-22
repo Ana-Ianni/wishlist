@@ -1,20 +1,23 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/atoms';
 import { Field } from '../components/molecules';
 import { useAuth, type SessionUser } from '../auth/AuthContext';
 import { api, ApiError } from '../lib/api';
+import { safeNext } from '../lib/next';
 import { startFirstLoad } from '../lib/loading';
 
 // Después de entrar con Google por primera vez: falta el @usuario.
 export function ChooseHandlePage() {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'));
   const [error, setError] = useState<{ message: string; field?: string }>();
   const [busy, setBusy] = useState(false);
 
   if (!user) return <Navigate to="/entrar" replace />;
-  if (user.handle) return <Navigate to="/" replace />;
+  if (user.handle) return <Navigate to={next} replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,7 +28,7 @@ export function ChooseHandlePage() {
       const res = await api<{ user: SessionUser }>('/auth/handle', { method: 'POST', body: values });
       startFirstLoad();
       setUser(res.user);
-      navigate('/', { replace: true });
+      navigate(next, { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? { message: err.message, field: err.field } : { message: 'Algo falló. Probá de nuevo.' });
     } finally {

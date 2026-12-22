@@ -5,6 +5,7 @@ import { AppBar, AppLoader, ListSkeleton } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
 import { timeAgo, timeAgoShort, type Notice } from '../lib/friends';
+import { longDate } from '../lib/exchanges';
 import { isFirstLoad } from '../lib/loading';
 import { useUnread } from '../notices/UnreadContext';
 
@@ -33,6 +34,27 @@ function describe(n: Notice): { icon: IconName; tone: Tone; text: string; action
       return { icon: 'dice', tone: 'neutral', text: `@${n.handle} canceló el amigo invisible “${n.name}”` };
     case 'friend_request':
       return { icon: 'users', tone: 'friend', text: `@${n.handle} quiere ser tu amigo`, action: { to: '/amigos', label: 'Responder' } };
+    case 'link_expiring':
+      return {
+        icon: 'clock',
+        tone: 'neutral',
+        text: `Tu link “${n.name}” vence el ${n.endsOn ? longDate(n.endsOn) : 'pronto'}`,
+        action: { to: '/compartir', label: 'Ver mis links' },
+      };
+    case 'link_settled':
+      return {
+        icon: 'gift',
+        tone: 'gift',
+        text: `Terminó tu link “${n.name}”: te regalaron ${n.count === 1 ? '1 producto' : `${n.count} productos`}`,
+        action: { to: '/', label: 'Ver en mi lista' },
+      };
+    case 'link_completed':
+      return {
+        icon: 'gift',
+        tone: 'gift',
+        text: `Te regalaron todos los artículos de la lista “${n.name}”`,
+        action: { to: '/', label: 'Ver en mi lista' },
+      };
     default:
       return { icon: 'bell', tone: 'neutral', text: 'Tenés un aviso nuevo' };
   }

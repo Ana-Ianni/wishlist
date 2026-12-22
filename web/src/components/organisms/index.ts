@@ -10,3 +10,4 @@ export { AppLoader } from './AppLoader/AppLoader';
 export { ListSkeleton, FormSkeleton } from './Skeleton/Skeleton';
 export { BottomSheet } from './BottomSheet/BottomSheet';
 export { FriendItemCard } from './FriendItemCard/FriendItemCard';
+export { SharePicker } from './SharePicker/SharePicker';

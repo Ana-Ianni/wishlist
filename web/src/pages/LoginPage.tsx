@@ -2,15 +2,16 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthPanel, type AuthMode, type AuthValues } from '../components/organisms';
 import { useAuth, type SessionUser } from '../auth/AuthContext';
 import { api, ApiError } from '../lib/api';
+import { safeNext } from '../lib/next';
 import { startFirstLoad } from '../lib/loading';
 
 export function LoginPage() {
   const { user, setUser } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get('next') ?? '/';
+  const next = safeNext(params.get('next'));
 
-  if (user) return <Navigate to={user.handle ? next : '/elegir-usuario'} replace />;
+  if (user) return <Navigate to={user.handle ? next : `/elegir-usuario?next=${encodeURIComponent(next)}`} replace />;
 
   async function submit(mode: AuthMode, values: AuthValues) {
     try {

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, Icon, IconButton } from '../components/atoms';
-import { Field, SelectField } from '../components/molecules';
+import { DateField, Field, SelectField } from '../components/molecules';
 import { AppBar, AppLoader, FormSkeleton } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
@@ -145,17 +145,12 @@ export function ExchangeFormPage() {
               error={errorFor('name')}
             />
 
-            {/* TODO: usar el calendario propio de la app (el mismo del link temporal y del cumpleaños
-                del perfil) cuando exista. Mientras tanto, el selector de fecha del navegador. */}
-            <Field
+            <DateField
               label="Termina el"
-              name="endsOn"
-              type="date"
-              required
               min={isoFromToday(0)}
               max={isoFromToday(MAX_DAYS)}
               value={endsOn}
-              onChange={(e) => setEndsOn(e.target.value)}
+              onChange={setEndsOn}
               helper="Hasta ese día cada uno ve a quién le regala."
               error={errorFor('endsOn')}
             />

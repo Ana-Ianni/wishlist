@@ -96,7 +96,7 @@ export function MyListPage() {
                   <ViewToggle value={view} onChange={changeView} />
                 </span>
               )}
-              <IconButton icon="link" label="Compartir con un link (llega en la etapa 4)" disabled />
+              <IconButton icon="link" label="Compartir con un link" onClick={() => navigate('/compartir')} />
             </>
           }
         />

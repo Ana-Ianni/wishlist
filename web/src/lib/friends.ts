@@ -60,6 +60,9 @@ export interface Notice {
   handle: string | null;
   exchangeId: string | null;
   name: string | null;
+  // Links temporales: cuántos productos se tomaron y hasta cuándo vale.
+  count: number | null;
+  endsOn: string | null;
 }
 
 // "Hace un momento", "Hace 5 min", "Hace 3 h", "Ayer", "Hace 2 días", y después la fecha.

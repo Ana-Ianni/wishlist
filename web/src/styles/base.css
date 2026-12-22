@@ -1604,3 +1604,190 @@ h2.ws-fieldset__title {
   color: var(--muted);
   font-size: 14px;
 }
+
+/* ── Calendario propio (DateField) ──────────────────────── */
+.ws-datefield__value--empty {
+  color: var(--placeholder);
+}
+
+/* La base del calendario está en components.css. */
+.ws-cal {
+  max-width: 420px;
+  font-weight: 400;
+}
+
+.ws-cal__dow {
+  align-self: center;
+  line-height: 28px;
+}
+
+.ws-cal__day:hover:not([aria-disabled='true'], [aria-pressed='true']) {
+  background: var(--raised);
+}
+
+.ws-cal__day[aria-disabled='true'] {
+  color: var(--edge);
+  cursor: default;
+}
+
+.ws-cal__head .ws-iconbtn:disabled {
+  color: var(--edge);
+}
+
+/* ── Links temporales ───────────────────────────────────── */
+.ws-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.ws-linkcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.ws-linkcard--new {
+  border-color: var(--secondary);
+}
+
+.ws-linkcard__name {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ws-linkcard__meta {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.ws-linkcard__url {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.ws-linkcard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.ws-linkcard__annul {
+  margin-left: auto;
+  color: var(--danger);
+}
+
+/* "Nuevo link", separado de los links activos. */
+.ws-links__new {
+  padding-top: var(--space-16);
+}
+
+/* Qué se comparte: la casilla de la sección marca todo; la flecha abre sus productos. */
+.ws-share {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.ws-share > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.ws-share__row {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-4);
+}
+
+.ws-share .ws-check {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  cursor: pointer;
+}
+
+.ws-share .ws-check input {
+  flex: none;
+}
+
+.ws-share__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ws-share__row .ws-share__name {
+  font-weight: 600;
+}
+
+.ws-share__row .ws-icon {
+  transition: transform 150ms;
+}
+
+.ws-share__row [aria-expanded='true'] .ws-icon {
+  transform: rotate(180deg);
+}
+
+.ws-share__items {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-12) var(--space-8) var(--space-32);
+}
+
+.ws-share__items .ws-check {
+  min-height: var(--size-touch);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Lista vista desde un link. */
+.ws-shared__name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+}
+
+.ws-shared__signin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-share__row .ws-icon {
+    transition: none;
+  }
+}
+
+/* La pill de estado, a la altura de los botones que tiene al lado. */
+.ws-friendcard__state > .ws-status {
+  align-self: center;
+}
+
+/* Encabezado sin botón a la izquierda: el título se alinea con el contenido. */
+.ws-appbar:not(.ws-appbar--root) > h1:first-child {
+  padding-left: var(--space-8);
+}

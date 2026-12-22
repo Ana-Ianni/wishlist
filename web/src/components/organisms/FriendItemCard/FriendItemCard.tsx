@@ -5,14 +5,17 @@ import { fieldLabels, itemMeta, type Section } from '../../../lib/list';
 interface Props {
   item: FriendItem;
   section?: Section;
-  // "Lo voy a comprar" (libre) o "Ya lo compré" (reservado por vos).
-  onAction: () => void;
+  // "Lo voy a comprar" (libre) o "Ya lo compré" (reservado por vos). Sin esto, solo se mira.
+  onAction?: () => void;
   // "Liberar" una reserva propia (pide confirmación afuera).
-  onRelease: () => void;
+  onRelease?: () => void;
+  // En un link temporal no hay "Ya lo compré": el dueño se entera recién cuando termina.
+  canConfirm?: boolean;
+  busy?: boolean;
 }
 
 // Producto en la lista de un amigo. El nombre abre la tienda; el estado nunca dice quién lo tomó.
-export function FriendItemCard({ item, section, onAction, onRelease }: Props) {
+export function FriendItemCard({ item, section, onAction, onRelease, canConfirm = true, busy }: Props) {
   const meta = itemMeta(item.store, item.price, item.currency);
   const fields = fieldLabels(section, item.fields);
   return (
@@ -38,8 +41,8 @@ export function FriendItemCard({ item, section, onAction, onRelease }: Props) {
           </span>
         )}
         <div className="ws-friendcard__state">
-          {item.state === 'free' && (
-            <Button size="sm" onClick={onAction}>
+          {item.state === 'free' && onAction && (
+            <Button size="sm" onClick={onAction} disabled={busy}>
               Lo voy a comprar
             </Button>
           )}
@@ -50,12 +53,16 @@ export function FriendItemCard({ item, section, onAction, onRelease }: Props) {
                 <Icon name="check" size={14} />
                 Tomado por vos
               </span>
-              <Button size="sm" onClick={onAction}>
-                Ya lo compré
-              </Button>
-              <Button variant="link" size="sm" onClick={onRelease} aria-label={`Liberar “${item.title}”`}>
-                Liberar
-              </Button>
+              {canConfirm && onAction && (
+                <Button size="sm" onClick={onAction}>
+                  Ya lo compré
+                </Button>
+              )}
+              {onRelease && (
+                <Button variant="link" size="sm" onClick={onRelease} aria-label={`Liberar “${item.title}”`}>
+                  Liberar
+                </Button>
+              )}
             </>
           )}
           {item.state === 'given' && (

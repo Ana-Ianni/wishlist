@@ -7,3 +7,4 @@ export { ViewToggle, type ListView } from './ViewToggle/ViewToggle';
 export { PersonRow } from './PersonRow/PersonRow';
 export { Toast } from './Toast/Toast';
 export { ConfirmDialog } from './ConfirmDialog/ConfirmDialog';
+export { DateField } from './DateField/DateField';
