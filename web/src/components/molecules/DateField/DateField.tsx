@@ -16,7 +16,7 @@ interface Props {
 
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-// Calendario propio de la app: se abre debajo del campo, lunes primero. Con el teclado: flechas
+// Calendario propio de la app: flota debajo del campo sin mover lo que sigue, lunes primero. Con el teclado: flechas
 // para moverse por día o semana, RePág/AvPág por mes, Inicio/Fin por semana, Escape para cerrar.
 export function DateField({ label, value, onChange, min, max, helper, error }: Props) {
   const id = useId();
@@ -26,6 +26,7 @@ export function DateField({ label, value, onChange, min, max, helper, error }: P
   const moveFocus = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const hint = error ?? helper;
   const month = monthOf(cursor);
   const today = isoFromToday(0);
@@ -35,6 +36,17 @@ export function DateField({ label, value, onChange, min, max, helper, error }: P
     moveFocus.current = false;
     grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
   }, [open, cursor]);
+
+  // Flota sobre el formulario: se cierra al tocar afuera, y si no entra en la pantalla se acomoda.
+  useEffect(() => {
+    if (!open) return;
+    box.current?.querySelector('.ws-cal')?.scrollIntoView({ block: 'nearest' });
+    const onPointerDown = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [open]);
 
   const clamp = (iso: string) => (iso < min ? min : iso > max ? max : iso);
 
@@ -86,67 +98,75 @@ export function DateField({ label, value, onChange, min, max, helper, error }: P
   return (
     <div className="ws-field">
       <span id={`${id}-label`}>{label}</span>
-      <button
-        ref={trigger}
-        id={`${id}-value`}
-        type="button"
-        className="ws-select"
-        aria-labelledby={`${id}-label ${id}-value`}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        aria-expanded={open}
-        onClick={toggle}
+      <div
+        ref={box}
+        className="ws-datefield"
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        }}
       >
-        <span className={value ? undefined : 'ws-datefield__value--empty'}>{value ? fieldDate(value) : 'Elegí una fecha'}</span>
-        <Icon name="calendar" size={20} />
-      </button>
-      {open && (
-        <div className="ws-cal" role="group" aria-label={`Calendario: ${label}`} onKeyDown={onKeyDown}>
-          <div className="ws-cal__head">
-            <IconButton
-              icon="back"
-              label="Mes anterior"
-              disabled={month <= monthOf(min)}
-              onClick={() => setCursor(clamp(addMonthsIso(cursor, -1)))}
-            />
-            <span className="ws-cal__title" aria-live="polite">
-              {monthTitle(month)}
-            </span>
-            <IconButton
-              icon="right"
-              label="Mes siguiente"
-              disabled={month >= monthOf(max)}
-              onClick={() => setCursor(clamp(addMonthsIso(cursor, 1)))}
-            />
-          </div>
-          <div ref={grid} className="ws-cal__grid">
-            {/* Cada día ya dice su nombre completo a los lectores de pantalla. */}
-            {WEEKDAYS.map((day, i) => (
-              <span key={i} className="ws-cal__dow" aria-hidden="true">
-                {day}
+        <button
+          ref={trigger}
+          id={`${id}-value`}
+          type="button"
+          className="ws-select"
+          aria-labelledby={`${id}-label ${id}-value`}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-expanded={open}
+          onClick={toggle}
+        >
+          <span className={value ? undefined : 'ws-datefield__value--empty'}>{value ? fieldDate(value) : 'Elegí una fecha'}</span>
+          <Icon name="calendar" size={20} />
+        </button>
+        {open && (
+          <div className="ws-cal" role="group" aria-label={`Calendario: ${label}`} onKeyDown={onKeyDown}>
+            <div className="ws-cal__head">
+              <IconButton
+                icon="back"
+                label="Mes anterior"
+                disabled={month <= monthOf(min)}
+                onClick={() => setCursor(clamp(addMonthsIso(cursor, -1)))}
+              />
+              <span className="ws-cal__title" aria-live="polite">
+                {monthTitle(month)}
               </span>
-            ))}
-            {monthWeeks(month).flat().map((day, i) =>
-              day ? (
-                <button
-                  key={day}
-                  type="button"
-                  className="ws-cal__day"
-                  tabIndex={day === cursor ? 0 : -1}
-                  aria-label={spokenDate(day)}
-                  aria-pressed={day === value}
-                  aria-current={day === today ? 'date' : undefined}
-                  aria-disabled={day < min || day > max || undefined}
-                  onClick={() => pick(day)}
-                >
-                  {Number(day.slice(8))}
-                </button>
-              ) : (
-                <span key={i} />
-              ),
-            )}
+              <IconButton
+                icon="right"
+                label="Mes siguiente"
+                disabled={month >= monthOf(max)}
+                onClick={() => setCursor(clamp(addMonthsIso(cursor, 1)))}
+              />
+            </div>
+            <div ref={grid} className="ws-cal__grid">
+              {/* Cada día ya dice su nombre completo a los lectores de pantalla. */}
+              {WEEKDAYS.map((day, i) => (
+                <span key={i} className="ws-cal__dow" aria-hidden="true">
+                  {day}
+                </span>
+              ))}
+              {monthWeeks(month).flat().map((day, i) =>
+                day ? (
+                  <button
+                    key={day}
+                    type="button"
+                    className="ws-cal__day"
+                    tabIndex={day === cursor ? 0 : -1}
+                    aria-label={spokenDate(day)}
+                    aria-pressed={day === value}
+                    aria-current={day === today ? 'date' : undefined}
+                    aria-disabled={day < min || day > max || undefined}
+                    onClick={() => pick(day)}
+                  >
+                    {Number(day.slice(8))}
+                  </button>
+                ) : (
+                  <span key={i} />
+                ),
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
       {hint && (
         <span id={`${id}-hint`} className={error ? 'ws-error' : 'ws-helper'} role={error ? 'alert' : undefined}>
           {hint}

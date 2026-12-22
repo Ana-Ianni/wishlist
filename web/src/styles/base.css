@@ -1611,14 +1611,36 @@ h2.ws-fieldset__title {
 }
 
 /* La base del calendario está en components.css. */
+.ws-datefield {
+  position: relative;
+}
+
+/* Flota sobre el formulario: abrirlo no cambia el alto de la pantalla. */
 .ws-cal {
-  max-width: 420px;
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + var(--space-4));
+  left: 0;
+  width: 100%;
+  max-width: 380px;
+  border-color: var(--edge);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   font-weight: 400;
 }
 
 .ws-cal__dow {
   align-self: center;
   line-height: 28px;
+}
+
+/* Hoy, el elegido y el foco van en un círculo. */
+.ws-cal__day {
+  justify-self: center;
+  width: min(100%, var(--size-touch));
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .ws-cal__day:hover:not([aria-disabled='true'], [aria-pressed='true']) {
@@ -1790,4 +1812,9 @@ h2.ws-fieldset__title {
 /* Encabezado sin botón a la izquierda: el título se alinea con el contenido. */
 .ws-appbar:not(.ws-appbar--root) > h1:first-child {
   padding-left: var(--space-8);
+}
+
+/* Avisos con ícono: el ícono siempre centrado en el alto del texto. */
+.ws-notice {
+  align-items: center;
 }
