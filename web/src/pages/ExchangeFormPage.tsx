@@ -252,7 +252,7 @@ export function ExchangeFormPage() {
               </fieldset>
             )}
 
-            <div className="ws-formfooter ws-formfooter--stack">
+            <div className="ws-formend">
               <Button type="submit" variant="primary" full disabled={busy}>
                 {busy ? (editing ? 'Guardando…' : 'Sorteando…') : editing ? 'Guardar cambios' : 'Sortear'}
               </Button>

@@ -405,7 +405,7 @@ export function ItemForm({ mode, sections: initialSections, item, defaultSection
         />
       )}
 
-      <div className="ws-formfooter">
+      <div className="ws-formend">
         <Button type="submit" variant="primary" full disabled={busy !== undefined || (isAdd && !found && !manual && !url)}>
           {isAdd ? 'Guardar en mi lista' : 'Guardar cambios'}
         </Button>

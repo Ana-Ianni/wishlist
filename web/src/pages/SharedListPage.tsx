@@ -103,10 +103,11 @@ export function SharedListPage() {
     <ScreenTemplate
       tabs={false}
       appBar={
-        <AppBar
-          title="Lista compartida"
-          start={user?.handle && <IconButton icon="back" label={data?.isOwner ? 'Volver a mis links' : 'Ir a Mi lista'} onClick={() => navigate(back)} />}
-        />
+        user?.handle && (
+          <AppBar
+            start={<IconButton icon="back" label={data?.isOwner ? 'Volver a mis links' : 'Ir a Mi lista'} onClick={() => navigate(back)} />}
+          />
+        )
       }
       footer={
         canAct && !user ? (
@@ -134,10 +135,12 @@ export function SharedListPage() {
       {data && (
         <div className="ws-screen__pad">
           <div>
-            <h2 className="ws-shared__name">{data.occasion}</h2>
+            <h1 className="ws-shared__name">
+              @{data.owner.handle} compartió su lista <i>{data.occasion}</i> con vos
+            </h1>
             <p className="ws-exchange__meta">
               <Icon name="clock" size={14} />
-              Lista de @{data.owner.handle} · {data.ended ? 'terminó' : `vence el ${longDate(data.endsOn)}`}
+              {data.ended ? 'Terminó' : `Vence el ${longDate(data.endsOn)}`}
             </p>
           </div>
           {data.isOwner && !data.ended && (

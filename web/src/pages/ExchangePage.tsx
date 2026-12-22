@@ -112,7 +112,7 @@ export function ExchangePage() {
             </section>
 
             {exchange.isCreator && (
-              <div className="ws-formfooter ws-formfooter--stack">
+              <div className="ws-formend">
                 <p className="ws-helper ws-exchange__only">Solo lo ve quien lo creó</p>
                 <Button variant="danger-ghost" full onClick={() => setConfirming(true)}>
                   Cancelar el amigo invisible

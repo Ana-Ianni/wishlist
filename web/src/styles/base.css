@@ -371,13 +371,6 @@ a.ws-skip {
   line-height: 18px;
 }
 
-.ws-formfooter {
-  position: sticky;
-  bottom: 0;
-  padding: var(--space-12) 0 var(--space-16);
-  background: var(--bg);
-}
-
 .ws-selectwrap {
   position: relative;
   display: flex;
@@ -518,14 +511,6 @@ a.ws-btn {
 /* Contenido que ocupa todo el alto disponible, para poder llevar acciones al pie. */
 .ws-screen__pad--fill {
   flex: 1;
-}
-
-/* Pie con dos acciones apiladas (Eliminar y Guardar), pegado abajo de la pantalla. */
-.ws-formfooter--stack {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
 }
 
 .ws-fieldset {
@@ -1790,6 +1775,40 @@ h2.ws-fieldset__title {
   font-size: 32px;
   line-height: 36px;
   overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.ws-shared__name i {
+  color: var(--accent-text);
+}
+
+/* Sin encabezado (la lista de un link, sin cuenta), el contenido no arranca pegado arriba. */
+.ws-skip + .ws-screen__body {
+  padding-top: var(--space-24);
+}
+
+/* La línea que separa el pie va con el margen del contenido, sin tocar los bordes. */
+.ws-footer {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ws-footer::before {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-bottom: var(--space-12);
+  background: var(--line);
+}
+
+@media (min-width: 900px) {
+  .ws-screen:not(.ws-screen--tabs) > .ws-footer {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding-left: var(--space-32);
+    padding-right: var(--space-32);
+  }
 }
 
 .ws-shared__signin {

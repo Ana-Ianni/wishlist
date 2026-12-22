@@ -155,8 +155,8 @@ export function SectionForm({ section, usage, onSubmit, itemCount, onDelete }: P
         />
       )}
 
-      {/* Las dos acciones van al pie de la pantalla, juntas. */}
-      <div className="ws-formfooter ws-formfooter--stack">
+      {/* Las dos acciones van juntas, al final del formulario. */}
+      <div className="ws-formend">
         <Button variant="danger-ghost" icon="trash" full onClick={() => setConfirmDelete(true)}>
           Eliminar sección
         </Button>
