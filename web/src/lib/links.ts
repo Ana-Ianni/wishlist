@@ -24,3 +24,24 @@ export interface SharedList {
 }
 
 export const linkUrl = (token: string) => `${window.location.origin}/l/${token}`;
+
+// Copia un texto que todavía se está armando (el link que crea la API). La copia se pide en el
+// mismo toque del botón: si se espera la respuesta primero, algunos navegadores la rechazan.
+export async function copyWhenReady(text: Promise<string>): Promise<boolean> {
+  try {
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      const blob = text.then((t) => new Blob([t], { type: 'text/plain' }));
+      blob.catch(() => {});
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+      return true;
+    }
+  } catch {
+    // Se intenta de la forma simple.
+  }
+  try {
+    await navigator.clipboard.writeText(await text);
+    return true;
+  } catch {
+    return false;
+  }
+}

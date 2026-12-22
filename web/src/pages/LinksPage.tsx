@@ -1,41 +1,32 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button, Icon, IconButton } from '../components/atoms';
-import { ConfirmDialog, DateField, Field, Toast } from '../components/molecules';
-import { AppBar, AppLoader, FormSkeleton, SharePicker } from '../components/organisms';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Button, IconButton } from '../components/atoms';
+import { ConfirmDialog, Toast } from '../components/molecules';
+import { AppBar, AppLoader, FormSkeleton, LinkForm, type LinkFailure, type LinkValues } from '../components/organisms';
 import { ScreenTemplate } from '../components/templates';
 import { api, ApiError } from '../lib/api';
-import { isoFromToday, longDate, MAX_DAYS } from '../lib/exchanges';
-import { linkUrl, type ShareLink } from '../lib/links';
+import { longDate } from '../lib/exchanges';
+import { copyWhenReady, linkUrl, type ShareLink } from '../lib/links';
 import type { Item, Section } from '../lib/list';
 import { isFirstLoad } from '../lib/loading';
 
-interface Failure {
-  message: string;
-  field?: string;
-}
-
-const failureOf = (err: unknown): Failure =>
-  err instanceof ApiError ? { message: err.message, field: err.field } : { message: 'Algo falló. Probá de nuevo.' };
+const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : 'Algo falló. Probá de nuevo.');
 
 // /compartir (SPEC § Pantallas 3): links activos y el formulario para crear uno.
 export function LinksPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [first] = useState(isFirstLoad);
   const [list, setList] = useState<{ sections: Section[]; items: Item[] }>();
   const [links, setLinks] = useState<ShareLink[]>();
   const [loadError, setLoadError] = useState<string>();
 
-  const [occasion, setOccasion] = useState('');
-  const [endsOn, setEndsOn] = useState('');
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [showNotes, setShowNotes] = useState(true);
-  const [failure, setFailure] = useState<Failure>();
   const [busy, setBusy] = useState(false);
 
   const [createdId, setCreatedId] = useState<string>();
   const [annulling, setAnnulling] = useState<ShareLink>();
-  const [toast, setToast] = useState<string>();
+  // Aviso que deja la edición al volver.
+  const [toast, setToast] = useState<string | undefined>((location.state as { toast?: string } | null)?.toast);
   const closeToast = useCallback(() => setToast(undefined), []);
 
   useEffect(() => {
@@ -45,7 +36,7 @@ export function LinksPage() {
         setList({ sections: listData.sections, items: listData.items.filter((i) => !i.gifted) });
         setLinks(linkData.links);
       })
-      .catch((err) => setLoadError(failureOf(err).message));
+      .catch((err) => setLoadError(messageOf(err)));
   }, []);
 
   // El link recién creado queda arriba de todo: se lleva la vista y el foco ahí.
@@ -53,25 +44,23 @@ export function LinksPage() {
     if (createdId) document.getElementById(`link-${createdId}`)?.focus();
   }, [createdId]);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setFailure(undefined);
-    setBusy(true);
+  async function create(values: LinkValues): Promise<LinkFailure | undefined> {
+    const request = api<{ link: ShareLink }>('/links', { method: 'POST', body: values });
+    const copying = copyWhenReady(request.then((res) => linkUrl(res.link.token)));
     try {
-      const { link } = await api<{ link: ShareLink }>('/links', {
-        method: 'POST',
-        body: { occasion, endsOn, showNotes, itemIds: [...picked] },
-      });
+      const { link } = await request;
       setLinks((current) => [link, ...(current ?? [])]);
+      // Con otra key el formulario vuelve a empezar vacío.
       setCreatedId(link.id);
-      setOccasion('');
-      setEndsOn('');
-      setPicked(new Set());
-      setToast(`Listo: creaste el link “${link.occasion}”. Copialo y mandáselo a quien quieras.`);
+      // Si el navegador no contesta (por ejemplo, pide permiso), no se deja a la persona esperando.
+      const copied = await Promise.race([copying, new Promise<boolean>((done) => setTimeout(() => done(false), 3000))]);
+      setToast(
+        copied
+          ? `Creaste el link “${link.occasion}” y ya está copiado: pegalo donde quieras.`
+          : `Creaste el link “${link.occasion}”. No pudimos copiarlo solo: tocá “Copiar”.`,
+      );
     } catch (err) {
-      setFailure(failureOf(err));
-    } finally {
-      setBusy(false);
+      return err instanceof ApiError ? { message: err.message, field: err.field } : { message: messageOf(err) };
     }
   }
 
@@ -91,14 +80,13 @@ export function LinksPage() {
       setLinks((current) => current?.filter((l) => l.id !== link.id));
       setToast(`Anulaste el link “${link.occasion}”. Tu lista ya está actualizada.`);
     } catch (err) {
-      setToast(failureOf(err).message);
+      setToast(messageOf(err));
     } finally {
       setBusy(false);
       setAnnulling(undefined);
     }
   }
 
-  const errorFor = (field: string) => (failure?.field === field ? failure.message : undefined);
   const ready = list && links;
 
   return (
@@ -136,11 +124,14 @@ export function LinksPage() {
                   tabIndex={-1}
                   className={link.id === createdId ? 'ws-linkcard ws-linkcard--new' : 'ws-linkcard'}
                 >
-                  <div>
-                    <h3 className="ws-linkcard__name">{link.occasion}</h3>
-                    <p className="ws-linkcard__meta">
-                      Vence el {longDate(link.endsOn)} · {link.itemCount === 1 ? '1 producto' : `${link.itemCount} productos`}
-                    </p>
+                  <div className="ws-linkcard__head">
+                    <div>
+                      <h3 className="ws-linkcard__name">{link.occasion}</h3>
+                      <p className="ws-linkcard__meta">
+                        Vence el {longDate(link.endsOn)} · {link.itemCount === 1 ? '1 producto' : `${link.itemCount} productos`}
+                      </p>
+                    </div>
+                    <IconButton icon="edit" label={`Editar el link “${link.occasion}”`} onClick={() => navigate(`/compartir/${link.id}`)} />
                   </div>
                   <span className="ws-linkcard__url">{linkUrl(link.token)}</span>
                   <div className="ws-linkcard__actions">
@@ -179,69 +170,17 @@ export function LinksPage() {
         )}
 
         {ready && list.items.length > 0 && (
-          <form className="ws-form ws-fillform" onSubmit={submit} noValidate>
+          <>
             {links.length > 0 && <h2 className="ws-fieldset__title ws-links__new">Nuevo link</h2>}
-            {failure && !['occasion', 'endsOn', 'itemIds'].includes(failure.field ?? '') && (
-              <div className="ws-alert" role="alert">
-                {failure.message}
-              </div>
-            )}
-
-            <Field
-              label="Ocasión"
-              name="occasion"
-              required
-              maxLength={40}
-              placeholder="Ej.: Cumpleaños"
-              value={occasion}
-              onChange={(e) => setOccasion(e.target.value)}
-              error={errorFor('occasion')}
+            <LinkForm
+              key={createdId}
+              sections={list.sections}
+              items={list.items}
+              submitLabel="Crear y copiar link"
+              busyLabel="Creando…"
+              onSubmit={create}
             />
-
-            <DateField
-              label="Vence el"
-              min={isoFromToday(1)}
-              max={isoFromToday(MAX_DAYS)}
-              value={endsOn}
-              onChange={setEndsOn}
-              helper="Vale hasta el final de ese día. Podés elegir hasta 90 días desde hoy."
-              error={errorFor('endsOn')}
-            />
-
-            <fieldset className="ws-fieldset">
-              <legend className="ws-fieldset__title">
-                Qué se comparte
-                {picked.size > 0 && <span className="ws-count">{picked.size}</span>}
-              </legend>
-              <p className="ws-helper">Marcá una sección entera o abrila para elegir productos sueltos. Lo que agregues después no se suma al link.</p>
-              <SharePicker sections={list.sections} items={list.items} picked={picked} onChange={setPicked} />
-              {errorFor('itemIds') && (
-                <p className="ws-error" role="alert">
-                  {errorFor('itemIds')}
-                </p>
-              )}
-              <label className="ws-check">
-                <input type="checkbox" checked={showNotes} onChange={() => setShowNotes((v) => !v)} />
-                <span>
-                  Mostrar mis notas <span className="ws-muted">· talle, color</span>
-                </span>
-              </label>
-            </fieldset>
-
-            <div className="ws-notice">
-              <Icon name="lock" size={20} />
-              <span>
-                Quien tenga el link ve lo que elegiste, sin cuenta; para marcar un regalo necesita una. Lo que se tome figura “Tomado” para
-                los demás. A vos no te avisamos: tu lista se actualiza cuando el link vence, lo anulás o se toma todo.
-              </span>
-            </div>
-
-            <div className="ws-formfooter ws-formfooter--stack">
-              <Button type="submit" variant="primary" full disabled={busy}>
-                {busy && !annulling ? 'Creando…' : 'Crear link'}
-              </Button>
-            </div>
-          </form>
+          </>
         )}
 
         {annulling && (

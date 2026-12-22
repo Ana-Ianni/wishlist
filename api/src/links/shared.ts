@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { Prisma, type ItemClaim, type ShareLink } from '@prisma/client';
+import { Prisma, type ItemClaim } from '@prisma/client';
 import { ownerView, publicSection } from '../list/routes.js';
-import { allTaken, endsOnOf, isOpen, settleDueLinks, settleLink } from './settle.js';
+import { allTaken, endsOnOf, isOpen, lockOpen, settleDueLinks, settleLink, TX } from './settle.js';
 
 // /api/shared/:token: la lista vista desde un link temporal. Se lee sin cuenta; para tomar o
 // liberar un producto hay que haber entrado, y solo libera quien lo tomó.
@@ -15,8 +15,11 @@ export function sharedState(claim: Claim, viewerId: string | null, linkId: strin
   return viewerId !== null && claim.claimerId === viewerId && claim.via === 'link' && claim.linkId === linkId ? 'mine' : 'taken';
 }
 
-// La base puede estar lejos: más margen que los 5 s por defecto.
-const TX = { maxWait: 10_000, timeout: 15_000 };
+const withDetail = {
+  claim: { include: { link: true } },
+  fields: true,
+  section: { include: { fields: true } },
+} satisfies Prisma.ItemInclude;
 
 const GONE = { message: 'Este link ya terminó.', ended: true };
 
@@ -31,10 +34,7 @@ export async function sharedRoutes(app: FastifyInstance) {
       where: { token: req.params.token },
       include: {
         user: { select: { handle: true } },
-        items: {
-          include: { item: { include: { claim: { include: { link: true } }, fields: true, section: { include: { fields: true } } } } },
-          orderBy: { item: { createdAt: 'desc' } },
-        },
+        items: { include: { item: { include: withDetail } }, orderBy: { item: { createdAt: 'desc' } } },
       },
     });
     if (!link) return reply.code(404).send({ message: 'Ese link no existe. Fijate que esté copiado entero.' });
@@ -42,8 +42,15 @@ export async function sharedRoutes(app: FastifyInstance) {
     const isOwner = viewerId === link.userId;
     const open = isOpen(link);
     // Terminado, el link no muestra más la lista: solo lo que tomaste vos, para que lo encuentres.
-    const items = link.items
-      .map((row) => row.item)
+    // Lo que tomaste sigue estando para vos aunque quien armó el link lo haya sacado después.
+    const shown = new Set(link.items.map((row) => row.itemId));
+    const removed = viewerId
+      ? await db.item.findMany({
+          where: { id: { notIn: [...shown] }, claim: { is: { linkId: link.id, via: 'link', claimerId: viewerId } } },
+          include: withDetail,
+        })
+      : [];
+    const items = [...link.items.map((row) => row.item), ...removed]
       .filter((item) => open || sharedState(item.claim, viewerId, link.id) === 'mine');
     const sections = new Map(items.flatMap((i) => (i.section ? [[i.section.id, i.section] as const] : [])));
     return {
@@ -69,13 +76,6 @@ export async function sharedRoutes(app: FastifyInstance) {
       })),
     };
   });
-
-  // Toma el link con la fila bloqueada: tomar, liberar, anular y vencer no se pisan entre sí.
-  async function lockOpen(tx: Prisma.TransactionClient, token: string): Promise<ShareLink | null> {
-    await tx.$queryRaw`SELECT id FROM share_links WHERE token = ${token} FOR UPDATE`;
-    const link = await tx.shareLink.findUnique({ where: { token } });
-    return link && isOpen(link) ? link : null;
-  }
 
   const requireAccount = async (req: FastifyRequest, reply: FastifyReply) => {
     if (!req.user) return reply.code(401).send({ message: 'Para marcar un regalo, entrá o creá tu cuenta.' });
@@ -124,12 +124,13 @@ export async function sharedRoutes(app: FastifyInstance) {
     const result = await db.$transaction(async (tx) => {
       const link = await lockOpen(tx, token);
       if (!link) return { code: 410, body: GONE };
-      const shared = await tx.shareLinkItem.findUnique({
-        where: { linkId_itemId: { linkId: link.id, itemId: id } },
-        include: { item: { include: { claim: true } } },
-      });
-      if (!shared) return { code: 404, body: { message: 'Ese producto ya no está en la lista.' } };
-      const state = sharedState(shared.item.claim, viewerId, link.id);
+      const [shared, claim] = [
+        await tx.shareLinkItem.findUnique({ where: { linkId_itemId: { linkId: link.id, itemId: id } } }),
+        await tx.itemClaim.findUnique({ where: { itemId: id } }),
+      ];
+      const state = sharedState(claim, viewerId, link.id);
+      // Lo tuyo se puede liberar aunque ya lo hayan sacado del link.
+      if (!shared && state !== 'mine') return { code: 404, body: { message: 'Ese producto ya no está en la lista.' } };
       if (state === 'taken') return { code: 403, body: { message: 'Solo lo puede liberar quien lo tomó.' } };
       await tx.itemClaim.deleteMany({ where: { itemId: id, claimerId: viewerId, via: 'link', linkId: link.id } });
       return { code: 200, body: { state: 'free' as const } };

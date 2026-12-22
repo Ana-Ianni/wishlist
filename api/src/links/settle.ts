@@ -14,6 +14,16 @@ export const endsOnOf = (expiresAt: Date) => new Date(expiresAt.getTime() - 3 * 
 export const isOpen = (link: Pick<ShareLink, 'status' | 'expiresAt'>, now = new Date()) =>
   link.status === 'active' && link.expiresAt > now;
 
+// La base puede estar lejos: más margen que los 5 s por defecto.
+export const TX = { maxWait: 10_000, timeout: 15_000 };
+
+// Toma el link con la fila bloqueada: tomar, liberar, editar, anular y vencer no se pisan entre sí.
+export async function lockOpen(tx: Prisma.TransactionClient, token: string): Promise<ShareLink | null> {
+  await tx.$queryRaw`SELECT id FROM share_links WHERE token = ${token} FOR UPDATE`;
+  const link = await tx.shareLink.findUnique({ where: { token } });
+  return link && isOpen(link) ? link : null;
+}
+
 type Ended = 'expired' | 'annulled' | 'completed';
 
 // Devuelve false si otro pedido ya lo había cerrado: así el aviso sale una sola vez.
