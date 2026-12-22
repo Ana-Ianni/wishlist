@@ -3,6 +3,7 @@ import { Prisma, type Item, type ItemClaim, type ItemFieldValue, type PrismaClie
 import { z } from 'zod';
 import { firstIssue } from '../auth/validation.js';
 import { fetchMetadata as readMetadata, parseProductUrl, storeFromUrl, toPrice, type MetadataSource } from './metadata.js';
+import { settleDueLinks } from '../links/settle.js';
 import { isMercadoLibreUrl } from '../integrations/mercadolibre.js';
 
 // Mi lista: secciones y productos del dueño. Todas las rutas son solo del dueño de la lista.
@@ -199,6 +200,7 @@ export async function listRoutes(app: FastifyInstance) {
 
   app.get('/', async (req) => {
     const userId = me(req).id;
+    await settleDueLinks(db);
     const [sections, items] = await Promise.all([
       db.section.findMany({ where: { userId }, orderBy: { position: 'asc' }, include: withFields }),
       db.item.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, include: withClaim }),

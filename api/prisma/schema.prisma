@@ -92,7 +92,6 @@ model Section {
   position Int
   user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   items    Item[]
-  links    ShareLinkSection[]
   fields   SectionField[]
 
   @@unique([userId, nameKey])
@@ -143,6 +142,7 @@ model Item {
   section   Section?         @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   claim     ItemClaim?
   fields    ItemFieldValue[]
+  links     ShareLinkItem[]
 
   @@index([userId, sectionId])
   @@map("items")
@@ -199,21 +199,25 @@ model ShareLink {
   status    ShareLinkStatus    @default(active)
   createdAt DateTime           @default(now()) @map("created_at")
   user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sections  ShareLinkSection[]
+  // Ya se avisó (o no hace falta avisar) que está por vencer.
+  warnedAt  DateTime?       @map("warned_at")
+  items     ShareLinkItem[]
   claims    ItemClaim[]
 
   @@index([status, expiresAt])
   @@map("share_links")
 }
 
-model ShareLinkSection {
-  linkId    String    @map("link_id")
-  sectionId String    @map("section_id")
-  link      ShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
-  section   Section   @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+// Productos que muestra un link: los que se tildaron al crearlo, con o sin sección.
+model ShareLinkItem {
+  linkId String    @map("link_id")
+  itemId String    @map("item_id")
+  link   ShareLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  item   Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
-  @@id([linkId, sectionId])
-  @@map("share_link_sections")
+  @@id([linkId, itemId])
+  @@index([itemId])
+  @@map("share_link_items")
 }
 
 enum NotificationType {

@@ -78,6 +78,8 @@ describe('publicNotice', () => {
       handle: null,
       exchangeId: null,
       name: null,
+      count: null,
+      endsOn: null,
     });
   });
 });

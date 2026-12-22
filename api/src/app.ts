@@ -13,6 +13,8 @@ import { integrationRoutes } from './integrations/routes.js';
 import { friendsRoutes } from './friends/routes.js';
 import { noticesRoutes } from './notices/routes.js';
 import { exchangesRoutes } from './exchanges/routes.js';
+import { linksRoutes } from './links/routes.js';
+import { sharedRoutes } from './links/shared.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -66,6 +68,8 @@ export async function buildApp({ env, db }: { env: Env; db: PrismaClient }) {
   await app.register(friendsRoutes, { prefix: '/api/friends' });
   await app.register(noticesRoutes, { prefix: '/api/notices' });
   await app.register(exchangesRoutes, { prefix: '/api/exchanges' });
+  await app.register(linksRoutes, { prefix: '/api/links' });
+  await app.register(sharedRoutes, { prefix: '/api/shared' });
 
   // En producción la API sirve también la web compilada: un solo origen para la cookie y el callback de Google.
   if (env.NODE_ENV === 'production') {
@@ -74,6 +78,8 @@ export async function buildApp({ env, db }: { env: Env; db: PrismaClient }) {
       if (req.method !== 'GET' || req.url.startsWith('/api/')) {
         return reply.code(404).send({ message: 'No encontramos lo que buscás.' });
       }
+      // Los links temporales son para quien los recibe, no para buscadores.
+      if (req.url.startsWith('/l/')) reply.header('X-Robots-Tag', 'noindex');
       // Rutas de la app (/amigos, /perfil…): las resuelve React Router.
       return reply.sendFile('index.html');
     });

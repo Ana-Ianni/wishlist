@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Notification, User } from '@prisma/client';
+import { settleDueLinks } from '../links/settle.js';
 
 // /api/notices: avisos de la persona (SPEC § Pantallas 8). Los de regalo nunca dicen quién.
 
@@ -15,6 +16,8 @@ export function publicNotice(n: Notification) {
     handle: typeof payload.handle === 'string' ? payload.handle : null,
     exchangeId: typeof payload.exchangeId === 'string' ? payload.exchangeId : null,
     name: typeof payload.name === 'string' ? payload.name : null,
+    count: typeof payload.count === 'number' ? payload.count : null,
+    endsOn: typeof payload.endsOn === 'string' ? payload.endsOn : null,
   };
 }
 
@@ -28,6 +31,7 @@ export async function noticesRoutes(app: FastifyInstance) {
   const me = (req: FastifyRequest) => req.user as User;
 
   app.get('/', async (req) => {
+    await settleDueLinks(db);
     const notices = await db.notification.findMany({
       where: { userId: me(req).id },
       orderBy: { createdAt: 'desc' },
@@ -36,9 +40,10 @@ export async function noticesRoutes(app: FastifyInstance) {
     return { notices: notices.map(publicNotice) };
   });
 
-  app.get('/unread', async (req) => ({
-    count: await db.notification.count({ where: { userId: me(req).id, readAt: null } }),
-  }));
+  app.get('/unread', async (req) => {
+    await settleDueLinks(db);
+    return { count: await db.notification.count({ where: { userId: me(req).id, readAt: null } }) };
+  });
 
   // Al abrir Avisos se marcan como leídos.
   app.post('/read', async (req, reply) => {

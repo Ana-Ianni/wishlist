@@ -159,6 +159,6 @@ export async function authRoutes(app: FastifyInstance) {
     if (!user) return fail();
 
     await startSession(reply, user.id);
-    return reply.redirect(`${env.APP_URL}${user.handle ? saved.next : '/elegir-usuario'}`);
+    return reply.redirect(`${env.APP_URL}${user.handle ? saved.next : `/elegir-usuario?next=${encodeURIComponent(saved.next)}`}`);
   });
 }

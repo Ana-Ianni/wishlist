@@ -7,12 +7,12 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 2. **Agregar producto**: pegar link → se traen nombre/tienda/precio ("Datos encontrados"; alternativa de carga manual) → Sección (dropdown + "Nueva sección") → Nota opcional (talle, color; sin datos personales). Si la tienda no publica el precio, se carga a mano con su moneda (pesos, dólares o euros); en Editar también se puede corregir.
 2b. **Editar sección** (lápiz junto al título del grupo): nombre y campos propios de la sección, con "Agregar campo" y X por campo (confirmación en modal si hay productos con ese dato), y "Eliminar sección" con confirmación.
 2c. **Editar producto**: link, nombre, sección, nota, Eliminar con confirmación en modal. Si el producto ya fue tomado, aviso de que cambiarlo no notifica a quien lo tomó.
-3. **Link temporal**: ocasión, fecha de vencimiento elegida en calendario (mañana a 90 días), qué secciones se comparten, mostrar notas sí/no, links activos con Anular. Crear → copiar / ver como lo ve otra persona. Botones de demo "Simular vencimiento" (solo prototipo).
-4. **Vista pública del link**: solo lectura, sin cuenta; para "Lo voy a comprar" hace falta cuenta.
+3. **Link temporal** (ícono de link en Mi lista): links activos (Copiar, Ver, Anular con confirmación en modal) y, debajo, el formulario: ocasión, fecha de vencimiento elegida en calendario (mañana a 90 días), qué se comparte (casilla por sección, que marca todos sus productos, y al abrirla una casilla por producto; lo que no tiene sección va en el grupo "Sin sección"), mostrar notas sí/no. Crear → el link queda arriba de todo, listo para copiar / ver como lo ve otra persona. Botones de demo "Simular vencimiento" (solo prototipo).
+4. **Vista pública del link**: solo lectura, sin cuenta; para "Lo voy a comprar" y "Liberar" hace falta cuenta (al entrar, vuelve al link). Terminado el link, no muestra más la lista: quien tomó algo ve solo lo que tomó.
 5. **Amigos**: buscar por @usuario → Solicitar; solicitudes recibidas (aceptar/rechazar); lista de amigos.
 6. **Lista de un amigo**: pills de sección, "Lo voy a comprar" (reserva), "Ya lo compré" (confirma), "Liberar" (suelta la reserva propia), acceso a Datos para regalar, "Desamigarme" al pie.
 7. **Confirmar compra** (bottom sheet): "Ya lo compré" (notifica anónimo) / "Solo lo reservo" (queda Tomado, sin aviso).
-8. **Avisos**: "Alguien te regaló X", link por vencer, solicitud aceptada.
+8. **Avisos**: "Alguien te regaló X", link por vencer (3 días antes; no se avisa si el link se creó con 3 días o menos), link terminado con regalos, solicitud aceptada.
 9/10. **Mi perfil**: cumpleaños (día y mes, sin año) + datos para regalar opcionales con placeholders (talle de remera, pantalón, zapatillas, altura, colores favoritos), "Agregar dato" propio con validación (vacío o repetido), X por dato con confirmación en modal, Guardar.
 12. **Amigo invisible**: ícono de dos dados arriba a la derecha en Amigos → Nuevo amigo invisible (nombre, fecha de fin, límite de precio opcional con moneda, participantes elegidos entre tus amigos; vos siempre participás; mínimo 3) → "Sortear". Card del evento en Amigos, entre la búsqueda y la lista de amigos. Detalle: nombre, fecha, límite, "Te toca regalarle a @x" con "Ver su lista", participantes; quien lo creó lo edita (nombre, fecha, límite) y lo cancela.
 11. **Datos de un amigo**: cumpleaños + "Agregar al calendario" (descarga `.ics` con `RRULE:FREQ=YEARLY`) + sus datos completados.
@@ -24,8 +24,11 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 - **Link temporal** (solo lectura, no requiere cuenta para ver, sí para marcar):
   - Lo que se toma figura "Tomado" para los demás. **El dueño no recibe notificación y su lista no cambia mientras el link está activo.**
   - Al **vencer o anularse** el link, la lista del dueño se actualiza (los tomados pasan a "Regalado") y recibe un único aviso resumen si hubo al menos uno.
-  - Si se toman **todos** los artículos compartidos, el link termina antes: la lista se actualiza y el dueño recibe "Te regalaron todos los artículos de la lista X".
-- **Secciones**: el dueño crea secciones libres (Ropa, Hogar, Hobby…); nombre repetido (sin distinguir mayúsculas) reutiliza la existente. En un link se elige qué secciones se muestran. Eliminar una sección no borra sus productos: pasan a "Sin sección" y pierden los valores de los campos de esa sección; lo tomado sigue tomado.
+  - Si se toman **todos** los artículos compartidos, el link termina antes: la lista se actualiza y el dueño recibe "Te regalaron todos los artículos de la lista X". Cuenta lo tomado desde ese link y lo ya regalado; lo que un amigo solo reservó o se tomó desde otro link activo no lo cierra.
+  - **Qué muestra**: los productos elegidos al crearlo, con o sin sección. Lo que se agrega a la lista después no se suma.
+  - **Liberar**: mientras el link está activo, quien tomó un producto lo puede soltar. Hace falta haber entrado con la cuenta y que lo haya tomado esa misma cuenta desde ese link. No se avisa a nadie.
+  - Si el dueño abre su propio link, no ve qué está tomado desde ahí. Hasta 20 links activos por persona.
+- **Secciones**: el dueño crea secciones libres (Ropa, Hogar, Hobby…); nombre repetido (sin distinguir mayúsculas) reutiliza la existente. En un link se elige una sección entera o productos sueltos. Eliminar una sección no borra sus productos: pasan a "Sin sección" y pierden los valores de los campos de esa sección; lo tomado sigue tomado.
 - **Perfil**: nada obligatorio; visible solo para amigos, nunca en links temporales. El cumpleaños exporta quien lo mira (para recordar el de su amigo).
 - **Notas por producto**: texto corto pensado para talle/color/modelo.
 - **Campos por sección**: el dueño puede sumar a cada sección campos propios de texto corto (ej.: "Talle" en Ropa; hasta 8, sin nombres repetidos). Aparecen como opcionales al agregar o editar un producto de esa sección, además de la nota. Los valores se ven donde se ve el producto: amigos y links temporales, siempre (no dependen de "mostrar notas"). Sacar un campo borra sus valores, con aviso de cuántos productos lo tenían. Si un producto cambia de sección, pierde los valores de los campos de la anterior.
@@ -38,7 +41,7 @@ Estudio de mercado (competidores, riesgos, MVP): ver el documento "Estudio de me
 - `SectionField(id, section_id, name, position)` + `ItemFieldValue(item_id, field_id, value)`
 - `Item(id, user_id, section_id, url, title, store, price, note, image_url, created_at)`
 - `ItemClaim(id, item_id, claimer_id, via[friend|link], status[reserved|gifted], link_id nullable, created_at)` — nunca se expone `claimer_id` al dueño.
-- `ShareLink(id, user_id, occasion, token, expires_at, show_notes, status[active|expired|annulled|completed], created_at)` + `ShareLinkSection(link_id, section_id)`
+- `ShareLink(id, user_id, occasion, token, expires_at, show_notes, status[active|expired|annulled|completed], created_at)` + `ShareLinkItem(link_id, item_id)`
 - `Notification(id, user_id, type, payload, read_at, created_at)`
 - `GiftExchange(id, creator_id, name, ends_on date, price_limit nullable, currency, status[active|cancelled], created_at)` + `ExchangeParticipant(exchange_id, user_id, recipient_id)` — `recipient_id` solo se le muestra a ese `user_id`.
 Regla de vista: para el dueño, un `ItemClaim` `via=link` no se refleja hasta que el link pase a expired/annulled/completed; ahí se "liquida" a gifted.
@@ -46,8 +49,7 @@ Regla de vista: para el dueño, un `ItemClaim` `via=link` no se refleja hasta qu
 ## Pendiente / ideas
 - Pill "en stock / sin stock" por producto (JSON-LD y API de Mercado Libre; estados En stock / Sin stock / No verificado + hora de revisión).
 - Lectura de datos desde el link (JSON-LD/OpenGraph) y caché.
-- Cron/cola que venza links y liquide ítems.
-- Calendario propio para la fecha de fin del amigo invisible (hoy usa el selector del navegador): el mismo del link temporal y del cumpleaños del perfil.
+- Cumpleaños del perfil: usar el calendario propio (`DateField`, el del link temporal y el amigo invisible), adaptado a día y mes sin año.
 - Monetización y riesgos: ver estudio de mercado.
 
 ## Orden de implementación sugerido
